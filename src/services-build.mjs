@@ -13,7 +13,7 @@ export default [
   noteH: "Moving an existing site safely",
   note: "A redesign can lose search traffic if old addresses disappear. We list every current page and redirect it to its closest match before launch.",
   faq: [["How long does it take to build a website?", "A small business site often takes a few weeks, and a store or custom build takes longer. Content and approvals usually affect the date more than code does."], ["WordPress or custom code?", "WordPress suits teams that publish often and want familiar tools. Custom code gives more control and can be very fast. We recommend one after hearing who will maintain the site."], ["Will my new site be ready for Google?", "It will be crawlable, fast and clearly structured. Ranking also depends on your content, competition and reputation, which is ongoing SEO work."]],
-  related: ["seo", "conversion-optimization", "app-development"],
+  related: ["seo-aeo-geo-llmo", "conversion-optimization", "app-development"],
 },
 {
   slug: "app-development", group: "build", name: "App development", long: "Mobile and web app development",

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1600 900">
+<defs><filter id="a" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="5" seed="8"/><feColorMatrix values="0 0 0 0 .02  0 0 0 0 .14  0 0 0 0 .07  2.6 0 0 0 -1.05"/></filter>
+<filter id="b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .95  0 0 0 0 .7  .5 0 0 0 -.21"/></filter>
+<filter id="c"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46"/></filter>
+<radialGradient id="g" cx=".5" cy=".42" r=".75"><stop stop-color="#1b7a42"/><stop offset=".55" stop-color="#0e4c2a"/><stop offset="1" stop-color="#062414"/></radialGradient></defs>
+<path fill="url(#g)" d="M0 0h1600v900H0z"/><path filter="url(#a)" d="M0 0h1600v900H0z"/>
+<g filter="url(#c)" fill="none" stroke="#04190d" stroke-opacity=".38" stroke-width="74" stroke-linecap="round"><path d="M-20 700L330 330l170 190L860 90"/><path d="M1130 860l190-300 130 120 260-420"/></g>
+<path filter="url(#b)" d="M0 0h1600v900H0z"/></svg>

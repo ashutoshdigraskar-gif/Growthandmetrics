@@ -13,9 +13,9 @@ export const site = {
 };
 
 export const groups = {
-  found: { name: "Get found", line: "Show up when people search, ask an AI assistant or open a map.", fx: "planet" },
-  ads: { name: "Get clicks now", line: "Paid campaigns for when you need enquiries this month.", fx: "ribbon" },
-  known: { name: "Get known", line: "A brand people recognize before they need you.", fx: "edges" },
-  build: { name: "Win the enquiry", line: "Websites and apps that turn a visit into a conversation.", fx: "jelly" },
-  keep: { name: "Keep customers", line: "Follow up quickly, stay in touch and see what is working.", fx: "mesh" },
+  found: { name: "Get found", line: "Show up when people search, ask an AI assistant or open a map." },
+  ads: { name: "Get clicks now", line: "Paid campaigns for when you need enquiries this month." },
+  known: { name: "Get known", line: "A brand people recognize before they need you." },
+  build: { name: "Win the enquiry", line: "Websites and apps that turn a visit into a conversation." },
+  keep: { name: "Keep customers", line: "Follow up quickly, stay in touch and see what is working." },
 };

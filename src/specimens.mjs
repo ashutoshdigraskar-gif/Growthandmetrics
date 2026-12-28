@@ -1,0 +1,21 @@
+// The small example shown beside the heading of each service page.
+// Every one is made up to show the kind of work, and is labelled "Example" on the page.
+const row = (cells, cls = "") => `<div class="row ${cls}">${cells.map((c) => `<span>${c}</span>`).join("")}</div>`;
+
+export const specimens = {
+  "google-business-profile": `<div class="map"><svg viewBox="0 0 400 150" aria-hidden="true"><path d="M0 40H400M0 104H400M70 0V150M190 0V150M310 0V150M0 150L240 0" /><circle cx="190" cy="72" r="11"/></svg></div>
+<h3>Your business name</h3><p>Dentist, open until 8 pm</p><div class="chips"><span>Call</span><span>Directions</span><span>Website</span><span>Book</span></div>
+<p class="quiet">New review waiting for a reply</p>`,
+  "content-marketing": `<h3>One interview becomes</h3>${row(["Guide", "What a kitchen refit really costs"])}${row(["Email", "Three costs people forget"])}${row(["Short video", "Inside a finished job"])}${row(["Post", "The question every client asks"])}${row(["Sales sheet", "Price ranges, explained"])}`,
+  "google-ads": `<div class="search">emergency plumber near me</div><p class="quiet">Sponsored</p><h3>Emergency plumber, here today</h3><p>Fixed call-out fee. Upfront prices before any work starts. Call now or book a visit.</p><div class="chips"><span>Prices</span><span>Areas covered</span><span>Book a visit</span></div>`,
+  "meta-ads": `<p class="quiet">Sponsored</p><div class="photo">Before you book, watch this</div><h3>See three real kitchens, start to finish</h3><p>Send us your room size and get a price range by message.</p><div class="chips strong"><span>Send message</span></div>`,
+  ppc: `<h3>Test budget, month one</h3><div class="split-bar" aria-hidden="true"><i style="flex:50"></i><i style="flex:30"></i><i style="flex:20"></i></div>${row(["Google Search", "50%"])}${row(["Microsoft Ads", "30%"])}${row(["LinkedIn", "20%"])}<p class="quiet">Review on day 30. Move budget to the lowest cost for each customer.</p>`,
+  "social-media-marketing": `<h3>Content themes for one month</h3><div class="tiles"><span>Teach</span><span>Show the work</span><span>Meet the team</span><span>Answer a question</span><span>Customer story</span><span>Offer</span></div><p class="quiet">Each theme has one goal and one way to judge it.</p>`,
+  "social-media-management": `<h3>This week</h3>${row(["Mon", "Carousel, ready"])}${row(["Tue", "Reply to 6 comments"])}${row(["Wed", "Reel, needs your approval"], "due")}${row(["Thu", "Story, scheduled"])}${row(["Fri", "Two leads passed to sales"])}`,
+  "photo-video-shoots": `<h3>One scene, four frames</h3><div class="frames"><span style="aspect-ratio:16/9">Website</span><span style="aspect-ratio:1">Profile</span><span style="aspect-ratio:4/5">Feed</span><span style="aspect-ratio:9/16">Reel</span></div><p class="quiet">Planned before the shoot, so nothing important is cropped.</p>`,
+  "app-development": `<div class="phone"><p class="quiet">Version one</p><h3>Book a table</h3>${row(["Guests", "2"])}${row(["Day", "Friday"])}${row(["Time", "7:30 pm"])}<div class="chips strong"><span>Confirm booking</span></div></div>`,
+  "conversion-optimization": `<h3>What we changed, and why</h3><div class="ab"><div><b>Before</b><i></i><i></i><i></i><i></i><i></i><i></i><u>Submit</u></div><div><b>After</b><i></i><i></i><u>Get my price</u><p class="quiet">Reply within one working day</p></div></div>`,
+  crm: `<h3>Where every lead is</h3><div class="pipe"><div><b>New</b><span>Website form</span><span>WhatsApp</span></div><div><b>Quoted</b><span>Phone call</span></div><div><b>Won</b><span>Google Ads</span></div></div>${row(["Next step", "Call back today, 4 pm"], "due")}`,
+  "email-marketing": `<h3>Welcome series</h3>${row(["Day 0", "Here is the guide you asked for"])}${row(["Day 2", "The mistake most people make first"])}${row(["Day 5", "How two customers chose"])}${row(["Day 9", "Questions? Just reply"])}<p class="quiet">Stops as soon as someone buys.</p>`,
+  "whatsapp-marketing": `<div class="chat"><p>Hi, are you open on Sunday?</p><p class="out">Yes, 10 am to 4 pm. Would you like to book? <small>Automatic reply</small></p><p>Yes, for four people</p><p class="out">Thanks. Priya from our team will confirm the time now. <small>Handed to a person</small></p></div>`,
+};

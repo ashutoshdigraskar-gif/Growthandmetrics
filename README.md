@@ -1,6 +1,6 @@
 # Growth And Metrics website
 
-A static website: 25 pages of plain HTML, CSS and JavaScript. The finished pages are in this repository, so a web host can serve it as it is, with no build step.
+A static website: 22 pages of plain HTML, CSS and JavaScript. The finished pages are in this repository, so a web host can serve it as it is, with no build step.
 
 ## Connect it to Hostinger
 
@@ -22,10 +22,26 @@ Do not edit the generated `.html` files, because the next build overwrites them.
 | Email, phone, WhatsApp, address, About text, social links | `src/site.mjs` |
 | Service pages | `src/services-*.mjs` |
 | Home, About, Contact and Privacy pages | `src/build.mjs` |
+| The small examples beside service headings | `src/specimens.mjs` |
 | Colors, fonts and layout | `assets/css/site.css` |
-| Animations | `assets/js/motion.js` |
 
 Then run `node src/build.mjs` (Node 18 or newer, nothing to install) and commit the result. This also updates `sitemap.xml`.
+
+## Animations
+
+Each one is used in a single place. The code is in `src/client`.
+
+| Where | File |
+| --- | --- |
+| Header logo, every page | `electric.jsx`, using ElectricLogo from [React Bits](https://reactbits.dev) |
+| Home | `ring.js` |
+| SEO, AEO, GEO and LLMO | `planet.js` |
+| Website development | `jelly.js` |
+| Contact | `mesh.js` |
+| Branding | `.light` in `assets/css/site.css` |
+| Analytics | `.ribbon` in `assets/js/site.js` |
+
+After changing a file in `src/client`, run `npm install && npm run build` in that folder, then `node src/build.mjs`.
 
 ## Before going live
 
@@ -33,4 +49,4 @@ Then run `node src/build.mjs` (Node 18 or newer, nothing to install) and commit 
 - Check that the service pages describe what you really offer.
 - After launch, add the site to Google Search Console and submit `sitemap.xml`.
 
-Fonts: Sofia Sans, SIL Open Font License (`assets/fonts/LICENSE.txt`).
+Licenses: the fonts' licenses are in `assets/fonts`. ElectricLogo may be used in this website but not sold or shared as a component, see `src/client/ElectricLogo.LICENSE.md`.

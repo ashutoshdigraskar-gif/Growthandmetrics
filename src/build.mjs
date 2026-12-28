@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { groups, site, videos } from "./site.mjs";
+import { groups, site } from "./site.mjs";
 import found from "./services-found.mjs";
 import ads from "./services-ads.mjs";
 import known from "./services-known.mjs";
@@ -44,13 +44,12 @@ const chart = `<figure class="chart" data-values="${sample}">
 <details><summary>Show as a table</summary><div class="table" tabindex="0"><table><tr><th>Week</th><th>Enquiries</th></tr>${sample.map((v, i) => `<tr><td>${i + 1}</td><td>${v}</td></tr>`).join("")}</table></div></details>
 </figure>`;
 
-const videoFx = (src) => `<div class="fx video" data-fx="video"><video data-src="${esc(src)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>`;
+const canvasFx = (kind) => `<div class="fx" data-fx="${kind}"></div>`;
 const backgrounds = {
-  hero: videoFx(videos.hero),
-  gradient: videoFx(videos.gradient),
-  drift: videoFx(videos.drift),
-  planet: `<div class="fx" data-fx="planet"></div>`,
-  mesh: `<div class="fx" data-fx="mesh"></div>`,
+  planet: canvasFx("planet"),
+  mesh: canvasFx("mesh"),
+  jelly: canvasFx("jelly"),
+  edges: `<div class="fx edges" data-fx="edges" aria-hidden="true"><i></i><i></i></div>`,
   ribbon: "",
 };
 
@@ -62,6 +61,14 @@ const hero = ({ fx, trail = [], h1, lede, buttons = "" }) => `
 ${fx === "ribbon" ? chart : ""}</section>`;
 
 const contactButton = `<a class="button" href="/contact/">Contact us</a>`;
+
+// Home only: the name across the page with a ring of services hanging in front of it.
+const homeHero = (h1, lede, buttons) => `
+<section class="hero hero-ring">
+<div class="wordmark" aria-hidden="true"><img src="/assets/word-growth.svg" alt="" width="595" height="133"><img src="/assets/word-metrics.svg" alt="" width="418" height="133"></div>
+<div class="fx front" data-fx="ring"></div>
+<div class="hero-copy"><h1>${esc(h1)}</h1><p class="lede">${esc(lede)}</p><div class="buttons">${buttons}</div></div></section>`;
+
 const closing = (title, text) => `
 <section class="section dark finale"><div class="closing">
 <div><h2>${esc(title)}</h2><p class="intro">${esc(text)}</p><div class="buttons">${contactButton}</div></div>
@@ -131,7 +138,7 @@ ${index ? `<script type="application/ld+json">${markup({ path, ...options })}</s
 <body class="${cls}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-<a href="/"><img src="/assets/logo.svg" alt="${site.name} home" width="1530" height="260"></a>
+<a href="/">${path === "/" ? `<img class="mark-only" src="/assets/logo-mark.svg" alt="${site.name} home" width="420" height="260">` : `<img src="/assets/logo.svg" alt="${site.name} home" width="1530" height="260">`}</a>
 <nav aria-label="Main">
 <details class="menu"><summary>Services</summary><div class="menu-panel">${groupColumns("b")}</div></details>
 <a class="about-link" href="/about/"${current("/about/")}>About</a>
@@ -165,7 +172,7 @@ const homeFaq = [
 page("/", {
   title: "Growth And Metrics | Digital Marketing Agency", cls: "home", faq: homeFaq,
   desc: "Growth And Metrics is a digital marketing agency for SEO, AI search, Google and Meta Ads, social media, branding, websites, apps, CRM and WhatsApp.",
-}, `${hero({ fx: "hero", h1: "The digital marketing agency for growth you can measure", lede: "Search, ads, social media, websites and follow-up, planned together and reported in plain numbers.", buttons: `${contactButton}<a class="button quiet" href="/services/">See all services</a>` })}
+}, `${homeHero("The digital marketing agency for growth you can measure", "Search, ads, social media, websites and follow-up, planned together and reported in plain numbers.", `${contactButton}<a class="button quiet" href="/services/">See all services</a>`)}
 <section class="section green split"><h2>What does Growth And Metrics do?</h2><p class="answer">We help businesses get found on Google and in AI answers, win customers through ads, social media and better websites, and keep them with CRM, email and WhatsApp. Every service is tied to a number you care about, such as enquiries, bookings or sales.</p></section>
 <section class="section"><h2>Choose what you need next</h2><div class="groups">${Object.entries(groups).map(([key, g]) => `<div class="group"><div><h3>${g.name}</h3><p>${g.line}</p></div><div class="links">${inGroup(key).map(serviceLink).join("")}</div></div>`).join("")}</div></section>
 <section class="section dark search-now">${backgrounds.planet}<h2>Search now happens in more than one place</h2><p class="intro">People still use Google. They also ask ChatGPT, read AI summaries and check a map. Good pages can serve all of them.</p>
@@ -193,7 +200,7 @@ for (const s of services) {
   const trail = [...servicesTrail, [s.name, `/services/${s.slug}/`]];
   const name = inSentence(s.name);
   page(`/services/${s.slug}/`, { title: s.title, desc: s.desc, trail, service: s, faq: s.faq }, `${hero({ fx: groups[s.group].fx, trail, h1: s.h1, lede: groups[s.group].line, buttons: contactButton })}
-<section class="section green split"><h2>${answerTitle[s.slug] ?? `What is ${name}?`}</h2><p class="answer">${esc(s.answer)}</p></section>
+<section class="section ${s.group === "build" ? "dark" : "green"} split"><h2>${answerTitle[s.slug] ?? `What is ${name}?`}</h2><p class="answer">${esc(s.answer)}</p></section>
 <section class="section split"><h2>${esc(s.problemH)}</h2><div class="prose">${s.problem.map((p) => `<p>${esc(p)}</p>`).join("")}</div></section>
 <section class="section" style="padding-top:0"><h2>What is included</h2>${pairs(s.included)}</section>
 <section class="section dark"><h2>How it works</h2>${steps(s.steps)}</section>
@@ -209,7 +216,7 @@ const aboutTrail = [["Home", "/"], ["About", "/about/"]];
 page("/about/", {
   title: "About Growth And Metrics | Digital Marketing Agency", trail: aboutTrail,
   desc: "How Growth And Metrics works: one plan across search, ads, social media and websites, clear reporting, and accounts that stay in your name.",
-}, `${hero({ fx: "gradient", trail: aboutTrail, h1: "Marketing should explain itself", lede: "You should know what is being done, why it was chosen and what it brought in." })}
+}, `${hero({ fx: "edges", trail: aboutTrail, h1: "Marketing should explain itself", lede: "You should know what is being done, why it was chosen and what it brought in." })}
 <section class="section split"><h2>Who we are</h2>${site.about ? `<p class="answer">${esc(site.about)}</p>` : `<p class="gap">who runs the agency, their experience, where you are based and who you work with. Real names and photos help both customers and search engines trust the site.</p>`}</section>
 <section class="section green"><h2>What you can expect from us</h2><dl class="pairs">${[["One plan", "Search, ads, content and follow-up support each other instead of competing for credit."], ["Your accounts stay yours", "Ad accounts, analytics, domains and profiles are set up in your company’s name."], ["Plain reports", "You see the numbers that matter, including the ones that went down."], ["No shortcuts", "We do not buy links, reviews or followers, and we do not promise rankings."]].map(([t, d]) => `<div><dt>${t}</dt><dd style="color:inherit">${d}</dd></div>`).join("")}</dl></section>
 ${closing("See if we are a good fit", "Tell us about your business and what you expect from an agency.")}`);
@@ -235,7 +242,7 @@ page("/privacy/", {
 }, `<section class="section split"><div>${crumbList(privacyTrail)}<h1 style="font-size:clamp(3rem,5vw,4.5rem)">Privacy</h1></div><div class="prose">
 <p>This website does not set cookies and has no analytics or advertising tags.</p>
 <h2 style="font-size:2.25rem">The contact form</h2><p>The form does not store anything on this website. It opens WhatsApp or your email app with your message filled in, and we receive it only if you press send there.</p>
-<h2 style="font-size:2.25rem">Other services</h2><p>Our web host keeps standard server logs, which include IP addresses, to run and protect the site. Background videos may load from a separate file host, which receives the same basic request details.</p>
+<h2 style="font-size:2.25rem">Other services</h2><p>Our web host keeps standard server logs, which include IP addresses, to run and protect the site.</p>
 <h2 style="font-size:2.25rem">Your message</h2><p>We use what you send to reply to you. You can ask us to delete it at any time through the <a href="/contact/">contact page</a>.</p></div></section>`);
 
 page("/404.html", { title: "Page not found | Growth And Metrics", desc: "This page does not exist.", index: false },

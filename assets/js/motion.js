@@ -1,4 +1,4 @@
-// Moving backgrounds: planet, wave mesh, electric logo and video.
+// Moving backgrounds: ring, planet, wave mesh, jellyfish, edge light and electric logo.
 // Each one runs only while it is on screen, can be paused, and stays still
 // for visitors who ask their device for less motion.
 const GREEN = "#c4ff00";
@@ -207,10 +207,11 @@ function electric(box) {
     c.lineJoin = "round";
     c.strokeStyle = GREEN;
     c.shadowColor = GREEN;
-    c.shadowBlur = 14;
+    c.shadowBlur = 22;
     for (let pass = 0; pass < 2; pass++) {
-      c.lineWidth = pass ? 1 : 2;
-      c.globalAlpha = pass ? 0.9 : 0.6;
+      c.strokeStyle = pass ? "#f4ffd0" : GREEN;
+      c.lineWidth = pass ? 1.4 : 3.5;
+      c.globalAlpha = pass ? 1 : 0.75;
       c.beginPath();
       shapes.forEach((points, s) => {
         points.forEach((p, i) => {
@@ -251,22 +252,175 @@ function electric(box) {
   }, box.closest(".closing").parentElement);
 }
 
-// Videos load after the page itself, and not at all for data saver or reduced motion.
-function video(box) {
-  const element = box.querySelector("video");
-  if (still || navigator.connection?.saveData) return;
-  let paused = false;
-  element.addEventListener("error", () => element.remove(), { once: true });
-  element.addEventListener("playing", () => addPause(box.parentElement, (value) => {
-    paused = value;
-    if (value) element.pause(); else element.play();
-  }), { once: true });
-  element.src = element.dataset.src;
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !paused) element.play().catch(() => {}); else element.pause();
-  }).observe(box);
+// Home: a ring of service names hanging from cables, seen from below.
+function ring(box) {
+  const words = "SEO    Google Ads    Branding    WhatsApp    Websites    AI search    Social media    Apps    CRM    Meta Ads    ";
+  const area = box.parentElement;
+  let push = 0, lean = 0;
+  if (!still) area.addEventListener("pointermove", (event) => { push = (event.clientX / innerWidth - 0.5) * 0.1; });
+
+  animate(box, (c, w, h, t) => {
+    const small = w < 640;
+    const rx = small ? w * 0.42 : Math.min(w * 0.3, 430);
+    const ry = rx * 0.2;
+    const band = rx * (small ? 0.36 : 0.3);
+    const top = h - band - ry - 40;
+    lean += (push - lean) * 0.04;
+    c.save();
+    c.translate(w / 2, -160);
+    c.rotate(lean + Math.sin(t * 0.7) * 0.012);
+    c.translate(0, 160 + top);
+
+    const cable = (angle) => {
+      c.beginPath();
+      c.moveTo(0, -top - 160);
+      c.lineTo(Math.cos(angle) * rx, -Math.sin(angle) * ry);
+      c.stroke();
+    };
+    const oval = (y, from, to, back) => c.ellipse(0, y, rx, ry, 0, from, to, back);
+
+    c.lineWidth = 3;
+    c.strokeStyle = "#5d6652";
+    [Math.PI * 1.25, Math.PI * 1.75].forEach(cable);
+
+    // Inside of the ring, seen through the opening underneath.
+    c.beginPath();
+    oval(band, 0, TAU);
+    c.fillStyle = "#1b2604";
+    c.fill();
+    c.save();
+    c.clip();
+    c.strokeStyle = "#43590f";
+    c.lineWidth = 2;
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * TAU + t * 0.12;
+      if (Math.sin(a) < 0) continue;
+      c.beginPath();
+      c.moveTo(Math.cos(a) * rx, band + Math.sin(a) * ry);
+      c.lineTo(Math.cos(a) * rx, Math.sin(a) * ry);
+      c.stroke();
+    }
+    c.restore();
+    c.beginPath();
+    oval(band, 0, TAU);
+    c.strokeStyle = "#87ad0c";
+    c.lineWidth = rx * 0.022;
+    c.stroke();
+
+    // Outside of the ring, facing the visitor.
+    c.beginPath();
+    oval(0, Math.PI, TAU);
+    oval(band, 0, Math.PI, true);
+    c.closePath();
+    const shade = c.createLinearGradient(-rx, 0, rx, 0);
+    shade.addColorStop(0, "#6f9100");
+    shade.addColorStop(0.22, GREEN);
+    shade.addColorStop(0.75, GREEN);
+    shade.addColorStop(1, "#6f9100");
+    c.fillStyle = shade;
+    c.fill();
+
+    // Letters wrapped around it, one at a time.
+    const size = band * 0.66;
+    c.font = `800 ${size}px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif`;
+    c.fillStyle = "#000";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    let place = 0;
+    const letters = [...words].map((letter) => {
+      const width = c.measureText(letter).width;
+      place += width;
+      return { letter, at: place - width / 2 };
+    });
+    const fit = TAU / place; // the text goes around exactly once
+    const stretch = Math.min(1.25, fit * rx);
+    for (const { letter, at } of letters) {
+      const a = ((at * fit - t * 0.12) % TAU + TAU) % TAU; // 0 is the left edge
+      if (a > Math.PI || letter === " ") continue;
+      const turn = Math.sin(a);
+      c.save();
+      c.transform(turn * stretch, (-Math.cos(a) * ry) / rx, 0, 1, -Math.cos(a) * rx, -turn * ry + band / 2);
+      c.fillText(letter, 0, 0);
+      c.restore();
+    }
+
+    c.strokeStyle = "#c3c9bb";
+    c.lineWidth = 3;
+    [Math.PI * 0.2, Math.PI * 0.8].forEach((angle) => {
+      cable(angle);
+      c.fillStyle = "#c3c9bb";
+      c.beginPath();
+      c.arc(Math.cos(angle) * rx, -Math.sin(angle) * ry + 6, 7, 0, TAU);
+      c.fill();
+    });
+    c.restore();
+  }, area);
+  document.fonts.load('800 40px "Sofia Sans Extra Condensed"');
 }
 
-const kinds = { planet, mesh, electric, video };
+// Websites and apps: a slow jellyfish among floating blocks.
+function jelly(box) {
+  const random = seeded(11);
+  const blocks = Array.from({ length: 26 }, () => ({ x: random(), y: random(), size: 3 + random() * 9, speed: 0.006 + random() * 0.014, spin: random() * TAU }));
+  animate(box, (c, w, h, t) => {
+    const wide = w > 960;
+    const beat = Math.sin(t * 1.5);
+    const r = (wide ? Math.min(h * 0.25, w * 0.14) : 74) * (1 + beat * 0.045);
+    const x = (wide ? w * 0.77 : w * 0.5) + Math.sin(t * 0.4) * r * 0.12;
+    const y = (wide ? h * 0.4 : h - 200) - beat * r * 0.08;
+    c.fillStyle = "#000";
+    for (const b of blocks) {
+      c.save();
+      c.translate((wide ? 0.5 + b.x * 0.5 : b.x) * w, (((b.y - t * b.speed) % 1) + 1) % 1 * (wide ? h : 330) + (wide ? 0 : h - 330));
+      c.rotate(b.spin + t * 0.3);
+      c.fillRect(-b.size / 2, -b.size / 2, b.size, b.size);
+      c.restore();
+    }
+    c.lineCap = "round";
+    const strand = (start, length, sway, thick, color) => {
+      c.strokeStyle = color;
+      for (let i = 0; i < 26; i++) {
+        const f = i / 26;
+        const px = (g) => x + start * r * (1 - g * 0.35) + Math.sin(g * 7 - t * 1.7 + start * 5) * sway * r * g;
+        const py = (g) => y + r * 0.12 + g * length * r;
+        c.lineWidth = thick * (1 - f * 0.85);
+        c.beginPath();
+        c.moveTo(px(f), py(f));
+        c.lineTo(px(f + 1 / 26), py(f + 1 / 26));
+        c.stroke();
+      }
+    };
+    for (let i = 0; i < 15; i++) strand(-0.92 + (i / 14) * 1.84, 1.5 + ((i * 7) % 5) * 0.16, 0.13, 2.5, "#000");
+    [-0.3, -0.1, 0.12, 0.3].forEach((s, i) => strand(s, 1.35 + (i % 2) * 0.25, 0.2, r * 0.13, i % 2 ? "#fff" : "#000"));
+
+    // The bell, with a scalloped lower edge.
+    c.beginPath();
+    c.moveTo(x - r, y + r * 0.1);
+    c.bezierCurveTo(x - r * 1.05, y - r * 0.75, x - r * 0.5, y - r * 1.02, x, y - r * 1.02);
+    c.bezierCurveTo(x + r * 0.5, y - r * 1.02, x + r * 1.05, y - r * 0.75, x + r, y + r * 0.1);
+    for (let i = 0; i < 8; i++) {
+      const from = x + r - (i / 8) * 2 * r;
+      c.quadraticCurveTo(from - r / 8, y + r * (0.3 + beat * 0.04), from - r / 4, y + r * 0.1);
+    }
+    c.fillStyle = "#000";
+    c.fill();
+    c.strokeStyle = GREEN;
+    c.lineWidth = 2;
+    for (let i = 1; i < 8; i++) {
+      const edge = (i / 8) * 2 - 1;
+      c.beginPath();
+      c.moveTo(x + edge * r * 0.96, y + r * 0.08);
+      c.quadraticCurveTo(x + edge * r * 0.98, y - r * 0.62, x + edge * r * 0.14, y - r * 0.9);
+      c.stroke();
+    }
+  }, box.parentElement);
+}
+
+// The edge light is drawn in CSS. This only adds the pause button.
+function edges(box) {
+  if (!still) addPause(box.parentElement, (paused) => box.classList.toggle("paused", paused));
+}
+
+const kinds = { ring, planet, mesh, jelly, edges, electric };
 const start = () => document.querySelectorAll("[data-fx]").forEach((box) => kinds[box.dataset.fx](box));
 if (document.readyState === "complete") start(); else addEventListener("load", start);

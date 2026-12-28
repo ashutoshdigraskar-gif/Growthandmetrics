@@ -47,7 +47,7 @@ After changing a file in `src/client`, run `npm install && npm run build` in tha
 
 ## Before going live
 
-- Fill in the contact details and About text in `src/site.mjs`. Gaps show on the site as dashed boxes, and the contact form sends nothing until an email or WhatsApp number is set.
+- Fill in the contact details and About text in `src/site.mjs`. The contact form sends nothing until an email or WhatsApp number is set, and says so to the visitor.
 - Check that the service pages describe what you really offer.
 - After launch, add the site to Google Search Console and submit `sitemap.xml`.
 

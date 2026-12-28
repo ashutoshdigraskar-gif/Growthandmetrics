@@ -37,6 +37,11 @@ const make = (tag, cls, html = "") => {
 if (!reduced) {
   const motion = make("button", "motion", "<i></i><i></i><i></i> <span>Pause motion</span>");
   motion.type = "button";
+  // On small and touch screens it sits in the menu, so that it never covers the text.
+  const compact = matchMedia("(hover: none), (max-width: 60rem)");
+  const place = () => (compact.matches ? document.querySelector(".menu-panel") : document.body).append(motion);
+  compact.addEventListener("change", place);
+  place();
   motion.addEventListener("click", () => {
     const still = document.documentElement.classList.toggle("still");
     motion.lastElementChild.textContent = still ? "Play motion" : "Pause motion";
@@ -49,7 +54,12 @@ const up = make("a", "up", '<svg viewBox="0 0 48 48" aria-hidden="true"><circle 
 up.href = "#top";
 up.setAttribute("aria-label", "Back to top");
 const header = document.querySelector(".site-header");
+let last = scrollY;
 const onScroll = () => {
+  if (Math.abs(scrollY - last) > 6) {
+    up.classList.toggle("back", scrollY < last);
+    last = scrollY;
+  }
   const length = document.documentElement.scrollHeight - innerHeight;
   up.style.setProperty("--read", length > 0 ? scrollY / length : 0);
   up.classList.toggle("on", scrollY > 500);
@@ -146,6 +156,9 @@ if (ribbon) {
     const change = now ? ((data[now] - data[now - 1]) / data[now - 1]) * 100 : 0;
     delta.textContent = now ? `${change < 0 ? "Down" : "Up"} ${Math.abs(change).toFixed(1)}% on the day before` : "First day";
     pill.textContent = `Day ${now + 1}`;
+    // The day labels at the ends step aside when the pill reaches them.
+    pill.parentElement.children[0].style.visibility = x < 95 ? "hidden" : "";
+    pill.parentElement.children[1].style.visibility = w - x < 95 ? "hidden" : "";
     pill.style.left = `clamp(1.75rem, ${(x / w) * 100}%, 100% - 1.75rem)`;
     slider.setAttribute("aria-valuetext", `Day ${now + 1}: ${data[now]} visits. ${delta.textContent}`);
   };

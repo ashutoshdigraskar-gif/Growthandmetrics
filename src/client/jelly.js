@@ -126,7 +126,7 @@ export async function jelly(box) {
   const { scene, begin } = stage(box, {
     fov: 30, startAt: 2,
     layout(camera, { width, height }) {
-      wide = width > 900;
+      wide = width > 680;
       camera.position.set(0, 0, 10);
       across = (width / height) * 2.68;
       blocks.forEach((b) => { b.mesh.position.x = (b.x * 2 - 1) * across; });

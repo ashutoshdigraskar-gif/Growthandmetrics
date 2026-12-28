@@ -95,7 +95,7 @@ export function planet(box) {
   const { scene, begin } = stage(box, {
     fov: 28, startAt: 3,
     layout(camera, { width, height }) {
-      const wide = width > 900;
+      const wide = width > 680;
       camera.position.set(0, 0, wide ? 10.5 : 13);
       system.position.set(wide ? Math.min(width / height, 2.4) * 1.12 : 0, wide ? 0 : -1.55, 0);
       system.scale.setScalar(wide ? 1.12 : Math.min(1, width / height * 1.9));

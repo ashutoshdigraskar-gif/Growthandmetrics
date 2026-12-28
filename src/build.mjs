@@ -162,7 +162,7 @@ ${[["Services", "/services/"], ["AI search", "/services/seo-aeo-geo-llmo/"], ["W
 </header>
 <main id="main">${body}</main>
 <footer class="site-footer">
-<div class="footer-top">${path === "/contact/" ? "" : scene("mesh")}<h2><a href="/contact/" data-cursor="Write to us">Let’s grow</a></h2><p>${closing}</p>${contactButton}</div>
+${path === "/contact/" ? "" : `<div class="footer-top">${scene("mesh")}<h2><a href="/contact/" data-cursor="Write to us">Let’s grow</a></h2><p>${closing}</p>${contactButton}</div>`}
 <nav class="cols" aria-label="Services">${columns()}</nav>
 <div class="base"><span>© ${today.slice(0, 4)} ${site.name}</span><a href="/services/">All services</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a>${contactLines.concat(site.social.map((u) => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace("www.", ""))}</a>`)).map((l) => `<span>${l}</span>`).join("")}</div>
 </footer>
@@ -239,16 +239,15 @@ page("/about/", {
   desc: "How Growth And Metrics works: one plan across search, ads, social media and websites, clear reporting, and accounts that stay in your name.",
   closing: "See if we are a good fit.",
 }, `${plainHead(aboutTrail, "Marketing that explains itself", "You should know what is being done, why it was chosen and what it brought in.")}
-<section class="section"><div class="split"><h2>Who we are</h2>${site.about ? `<p class="big">${esc(site.about)}</p>` : `<p class="gap">who runs the agency, their experience, where you are based and who you work with. Real names and photos help customers and search engines trust the site.</p>`}</div></section>
+<section class="section"><div class="split"><h2>Who we are</h2><p class="big">${esc(site.about || "Growth And Metrics is a digital marketing agency. We plan search, ads, social media, branding, websites and customer follow-up as one job, so each part helps the next.")}</p></div></section>
 <section class="section black"><h2>What you can expect</h2>${table([["One plan", "Search, ads, content and follow-up support each other instead of competing for credit."], ["Your accounts stay yours", "Ad accounts, analytics, domains and profiles are set up in your company’s name."], ["Plain reports", "You see the numbers that matter, including the ones that went down."], ["No shortcuts", "We do not buy links, reviews or followers, and we do not promise rankings."]])}</section>`);
 
 const contactTrail = [["Home", "/"], ["Contact", "/contact/"]];
 page("/contact/", {
   title: "Contact Growth And Metrics | Digital Marketing Agency", trail: contactTrail,
   desc: "Contact Growth And Metrics about SEO, ads, social media, websites, apps, CRM or WhatsApp marketing. Tell us your goal and what you have tried.",
-  closing: "We reply with the questions we would ask first.",
 }, `<section class="head mesh">${scene("mesh")}<div class="copy">${crumbs(contactTrail)}<h1>${rising("Tell us what you want to grow")}</h1><p class="lede">A few lines about your business, your goal and what you have tried is enough to start.</p>
-<h2 class="small">Contact details</h2>${contactLines.length ? contactLines.map((l) => `<p>${l}</p>`).join("") : `<p class="gap">your email address, phone number and WhatsApp number.</p>`}</div>
+${contactLines.length ? `<h2 class="small">Contact details</h2>${contactLines.map((l) => `<p>${l}</p>`).join("")}` : ""}</div>
 <form data-contact data-whatsapp="${esc(site.whatsapp)}" data-email="${esc(site.email)}">
 <label>Your name<input name="name" autocomplete="name" required></label>
 <label>Email or phone number<input name="reply" required></label>
@@ -274,3 +273,4 @@ ${pages.map((p) => `<url><loc>${site.url}${p}</loc><lastmod>${today}</lastmod></
 `);
 writeFileSync(join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 console.log(`Built ${pages.length} pages.`);
+if (!site.email && !site.whatsapp) console.warn("The contact form cannot send anything yet: add an email or WhatsApp number in src/site.mjs.");

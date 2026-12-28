@@ -1,15 +1,36 @@
-# Growth & Metrics website
+# Growth And Metrics website
 
-A one-page site in plain HTML, CSS and JavaScript. There is nothing to install or build: open `index.html` in a browser.
+A static website: 25 pages of plain HTML, CSS and JavaScript. The finished pages are in this repository, so a web host can serve it as it is, with no build step.
+
+## Connect it to Hostinger
+
+**The first deployment replaces the current site.** Hostinger deletes files in the target folder that are not in this repository, including an existing WordPress site. Take a backup first, or deploy to a test folder or subdomain.
+
+1. In hPanel, open **Websites**, choose the site, then **Advanced** and **Git**.
+2. Choose **Connect with GitHub** and allow access to this repository.
+3. Use branch `main`, source directory `./` and root directory `public_html`.
+4. Press **Deploy**. Later changes to `main` go live automatically while auto-deployment is on.
+
+The site expects to be at the root of a domain or subdomain, not in a subfolder.
+
+## Change something
+
+Do not edit the generated `.html` files, because the next build overwrites them.
 
 | To change | Edit |
 | --- | --- |
-| Text and sections | `index.html` |
-| Colours, fonts and spacing | the `:root` block at the top of `css/site.css` |
-| The growth sliders | `js/growth.js` |
+| Email, phone, WhatsApp, address, About text, social links | `src/site.mjs` |
+| Service pages | `src/services-*.mjs` |
+| Home, About, Contact and Privacy pages | `src/build.mjs` |
+| Colors, fonts and layout | `assets/css/site.css` |
+| Animations | `assets/js/motion.js` |
+
+Then run `node src/build.mjs` (Node 18 or newer, nothing to install) and commit the result. This also updates `sitemap.xml`.
 
 ## Before going live
 
-The business description, services and process are draft copy and need checking. Boxes with a dashed outline mark missing content: the About text, a photo and the contact details. Search `index.html` for `placeholder` to find them, and remove the class once the text is real.
+- Fill in the contact details and About text in `src/site.mjs`. Gaps show on the site as dashed boxes, and the contact form sends nothing until an email or WhatsApp number is set.
+- Check that the service pages describe what you really offer.
+- After launch, add the site to Google Search Console and submit `sitemap.xml`.
 
-The Sofia Sans fonts in `fonts/` are under the SIL Open Font License (`fonts/LICENSE.txt`).
+Fonts: Sofia Sans, SIL Open Font License (`assets/fonts/LICENSE.txt`).

@@ -444,8 +444,17 @@ form .button { justify-self: start; }
   .home-hero { min-height: calc(100svh - 4.25rem); padding-bottom: 2rem; }
   .home-hero .huge { font-size: 26vw; line-height: 1.02; white-space: normal; }
   .light-head { padding-block: 4rem 3rem; }
-  .light-head h1, .light-head h2 { font-size: clamp(2.5rem, 11.5vw, 3.5rem); }
-  .light i { width: 34%; opacity: .55; }
+  .light-head h1, .light-head h2 { font-size: clamp(2.25rem, 11vw, 3.5rem); line-height: 1.06; letter-spacing: -.03em; }
+  /* The light stays at the very edges, clear of the text */
+  .light i { width: 15%; opacity: .85; }
+  .light-head { padding-inline: 1.75rem; }
+  .light-head .strip.small { margin-bottom: 1.25rem; }
+  .light-head .lede { max-width: 21em; margin-top: 1rem; font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
+  .light-head .buttons { display: grid; width: min(100%, 19rem); margin: 1.75rem auto 0; }
+  .light-head .button { text-align: center; }
+  .light-head .button.dot span { display: inline-block; vertical-align: top; }
+  .light-head .button.dot::before { float: none; display: inline-block; margin: 0 -.6rem 0 0; vertical-align: .05em; }
+  .platforms { width: calc(100% + 3.5rem); margin: 2.5rem -1.75rem 0; }
   .strip.links li { font-size: 1.375rem; padding: 0 1rem; }
   .head.wall, .head.mesh { padding-block: 2.5rem 3rem; gap: 2.5rem; }
   .crumbs { margin-bottom: 1.25rem; }

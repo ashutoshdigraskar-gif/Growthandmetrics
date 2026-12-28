@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth &amp; Metrics</title>
+<meta name="description" content="Growth &amp; Metrics helps businesses find the few numbers that drive their revenue, then improve them.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="wordmark" href="#top">Growth &amp; Metrics</a>
+  <nav aria-label="Main">
+    <a href="#services">What we do</a>
+    <a href="#process">How we work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- Hero: the sliders and the ruler are driven by js/growth.js -->
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <h1>See what a small improvement is worth</h1>
+      <p class="lede">We help businesses find the few numbers that drive their revenue, then improve them. Move the sliders to see how gains stack up.</p>
+    </div>
+
+    <form class="levers" id="levers">
+      <div class="lever">
+        <label for="visitors">More visitors</label>
+        <output for="visitors">+10%</output>
+        <input type="range" id="visitors" min="0" max="25" value="10">
+      </div>
+      <div class="lever">
+        <label for="buyers">More of them buying</label>
+        <output for="buyers">+10%</output>
+        <input type="range" id="buyers" min="0" max="25" value="10">
+      </div>
+      <div class="lever">
+        <label for="order">Bigger average order</label>
+        <output for="order">+10%</output>
+        <input type="range" id="order" min="0" max="25" value="10">
+      </div>
+      <p class="result" id="result" aria-live="polite">Together, revenue grows 33%. Added up, the gains come to 30%. The rest is there because they multiply.</p>
+    </form>
+
+    <div class="ruler" aria-hidden="true">
+      <div class="scale">
+        <span style="--at:20">20</span>
+        <span style="--at:40">40</span>
+        <span style="--at:60">60</span>
+        <span style="--at:80">80</span>
+        <span style="--at:100">100</span>
+        <div class="mark today"><b>Today</b></div>
+        <div class="mark after" id="mark" style="--at:33.1"><b id="mark-label">+33%</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <h2>What we do</h2>
+    <dl>
+      <div>
+        <dt>Bring in more visitors</dt>
+        <dd>We look at where your customers come from and what each source costs you, then put effort into the ones that pay back.</dd>
+      </div>
+      <div>
+        <dt>Turn more of them into buyers</dt>
+        <dd>We find the steps where people give up, fix them, and test each change to check that it helped.</dd>
+      </div>
+      <div>
+        <dt>Make each customer worth more</dt>
+        <dd>We work on pricing, offers and follow-up, so that people buy more and come back.</dd>
+      </div>
+      <div>
+        <dt>Give you numbers you can trust</dt>
+        <dd>We set up tracking and one clear report, so that everyone in the business works from the same figures.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="process" id="process">
+    <h2>How we work</h2>
+    <ol>
+      <li><h3>Measure</h3><p>We check your tracking and record where you stand today.</p></li>
+      <li><h3>Choose</h3><p>We agree on the one or two numbers most worth improving.</p></li>
+      <li><h3>Change</h3><p>We make the improvements with your team, a few at a time.</p></li>
+      <li><h3>Measure again</h3><p>We compare against the first mark, keep what worked and drop what didn’t.</p></li>
+    </ol>
+  </section>
+
+  <section class="about" id="about">
+    <h2>About us</h2>
+    <div>
+      <!-- PLACEHOLDER: replace the text, then delete class="placeholder" -->
+      <p class="placeholder">Add two or three sentences here: who runs the business, what they did before, and which kinds of companies they work with.</p>
+      <p class="placeholder">Add a photo of the team or the founder.</p>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2>Tell us which number you want to grow</h2>
+    <p>Send a few lines about your business and what you have tried so far.</p>
+    <!-- PLACEHOLDER: replace with a link, for example
+         <p><a class="button" href="mailto:you@yourdomain">Email us</a></p> -->
+    <p class="placeholder">Add your email address, phone number or booking link.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Growth &amp; Metrics</p>
+  <a href="#top">Back to top</a>
+</footer>
+
+<script src="js/growth.js" defer></script>
+</body>
+</html>

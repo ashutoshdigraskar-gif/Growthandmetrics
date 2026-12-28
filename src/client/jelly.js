@@ -1,5 +1,6 @@
-// Website page: a translucent jellyfish drifting in front of the headline.
-import { BoxGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, LatheGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector2 } from "three";
+// Websites: a jellyfish in a cloudy sky. Scrolling sends large words past behind it,
+// then moves it aside for the text.
+import { BoxGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, LatheGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector2 } from "three";
 import { random, stage } from "./stage.js";
 
 const time = { value: 0 };
@@ -26,9 +27,9 @@ const bellFragment = `
     float rib = pow(abs(cos(u.x * 3.14159 * 32.0)), 14.0) * smoothstep(0.08, 0.3, u.y);
     vec2 g = vec2(u.x * 96.0, u.y * 26.0); vec2 id = floor(g);
     float spot = smoothstep(0.36, 0.2, length(fract(g) - 0.5 + (hash(id) - 0.5) * 0.4)) * step(0.72, hash(id + 3.0)) * smoothstep(0.1, 0.4, u.y);
-    vec3 color = mix(vec3(0.10, 0.62, 0.30), vec3(0.72, 0.98, 0.12), pow(1.0 - edge, 1.4) * 0.75 + u.y * 0.15);
-    color = mix(color, vec3(0.93, 1.0, 0.80), pow(edge, 3.0) * 0.8);
-    color = mix(color, vec3(0.02, 0.27, 0.13), rib * 0.55 + spot * 0.8);
+    vec3 color = mix(vec3(0.34, 0.37, 0.36), vec3(0.80, 0.96, 0.36), pow(1.0 - edge, 1.4) * 0.75 + u.y * 0.15);
+    color = mix(color, vec3(0.97, 0.98, 0.95), pow(edge, 3.0) * 0.8);
+    color = mix(color, vec3(0.05, 0.06, 0.06), rib * 0.55 + spot * 0.8);
     float light = max(dot(normalize(n), normalize(vec3(-0.4, 0.9, 0.5))), 0.0);
     gl_FragColor = vec4(color + pow(light, 14.0) * 0.35, 0.80 + edge * 0.2);
   }`;
@@ -48,36 +49,117 @@ const strandVertex = `
 const strandFragment = `
   uniform float seed; uniform float frill; varying vec2 u; varying float fold;
   void main() {
-    vec3 thin = mix(vec3(0.03, 0.33, 0.17), vec3(0.20, 0.72, 0.30), fract(seed * 3.7));
-    vec3 lace = mix(vec3(0.95, 1.0, 0.85), vec3(0.55, 0.86, 0.16), 0.5 + 0.5 * fold);
+    vec3 thin = mix(vec3(0.05, 0.06, 0.06), vec3(0.45, 0.48, 0.47), fract(seed * 3.7));
+    vec3 lace = mix(vec3(0.97, 0.98, 0.95), vec3(0.72, 0.90, 0.28), 0.5 + 0.5 * fold);
     gl_FragColor = vec4(mix(thin, lace, frill), mix(0.75, 0.9, frill) * smoothstep(0.0, 0.25, u.y));
   }`;
 
-export function jelly(box) {
+const skyFragment = `
+  uniform float time; varying vec2 u;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+  float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y); }
+  float cloud(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 7.1; a *= 0.5; } return v; }
+  void main() {
+    vec2 p = u * vec2(3.4, 2.2);
+    float a = cloud(p + vec2(time * 0.012, 0.0)), b = cloud(p * 1.7 + a * 1.6 - vec2(time * 0.018, 0.0));
+    float puff = smoothstep(0.32, 0.72, a * 0.55 + b * 0.55);
+    vec3 color = mix(vec3(0.70, 0.74, 0.76), vec3(0.97, 0.98, 0.97), puff);
+    color = mix(color, vec3(0.92, 0.94, 0.92), smoothstep(0.45, 0.75, b) * 0.35);
+    vec2 g = u * vec2(26.0, 14.0); vec2 id = floor(g);
+    float star = step(0.93, hash(id)) * smoothstep(0.16, 0.0, length(fract(g) - 0.5));
+    color += star * (0.5 + 0.5 * sin(time * 1.5 + hash(id + 4.0) * 40.0)) * 0.4;
+    gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
+  }`;
+const flat = "varying vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+
+// A word on a curved sheet: its ends come towards the visitor.
+const wordVertex = `
+  uniform float shift; varying vec2 u;
+  void main() {
+    u = uv; vec3 p = position; p.x += shift;
+    float bend = p.x * p.x;
+    p.z += bend * 0.055; p.y *= 1.0 + bend * 0.004; p.y -= max(p.x, 0.0) * bend * 0.0012;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }`;
+const wordFragment = "uniform sampler2D map; varying vec2 u; void main() { gl_FragColor = vec4(vec3(0.02), texture2D(map, u).a); }";
+
+function sign(text) {
+  const canvas = document.createElement("canvas"), c = canvas.getContext("2d");
+  const font = '400 420px Anton, "Arial Narrow", sans-serif';
+  c.font = font;
+  canvas.width = Math.min(4096, Math.ceil(c.measureText(text).width) + 40);
+  canvas.height = 512;
+  c.font = font;
+  c.textBaseline = "middle";
+  c.fillText(text, 20, 268, canvas.width - 40);
+  const map = new CanvasTexture(canvas);
+  map.anisotropy = 8;
+  const width = (canvas.width / canvas.height) * 2.75;
+  const mesh = new Mesh(new PlaneGeometry(width, 2.75, 80, 1), new ShaderMaterial({ uniforms: { map: { value: map }, shift: { value: 0 } }, vertexShader: wordVertex, fragmentShader: wordFragment, transparent: true, depthWrite: false }));
+  mesh.position.z = -2.2;
+  mesh.frustumCulled = false;
+  return { mesh, width };
+}
+
+const ease = (from, to, v) => { const k = Math.min(1, Math.max(0, (v - from) / (to - from))); return k * k * (3 - 2 * k); };
+
+export async function jelly(box) {
+  await document.fonts.load("100px Anton");
+  const track = box.closest("[data-words]");
+  const words = track.dataset.words.split("|").map(sign);
+  const gap = 5.2;
+  let place = 0;
+  for (const w of words) { w.at = place + w.width / 2; place += w.width + gap; }
+  const run = place - gap - words[0].width / 2;
+  const texts = [...track.querySelectorAll(".drift-text")], caption = track.querySelector(".caption");
+  const marks = [...track.querySelectorAll(".ticks i")];
   const rand = random(17);
   const animal = new Group(), blocks = [];
+  let wide = true, across = 1, seen = 0;
+
+  const progress = () => {
+    const r = track.getBoundingClientRect();
+    return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+  };
   const { scene, begin } = stage(box, {
     fov: 30, startAt: 2,
     layout(camera, { width, height }) {
-      const wide = width > 900;
+      wide = width > 900;
       camera.position.set(0, 0, 10);
-      const across = (width / height) * 2.68;
-      animal.userData.x = wide ? across * 0.44 : across * 0.2;
-      animal.userData.y = wide ? 0.95 : -0.75;
-      animal.scale.setScalar(wide ? 0.98 : 0.62);
+      across = (width / height) * 2.68;
       blocks.forEach((b) => { b.mesh.position.x = (b.x * 2 - 1) * across; });
     },
     frame(t, pointer) {
       time.value = t;
-      animal.position.set(animal.userData.x + Math.sin(t * 0.35) * 0.12 + pointer.x * 0.15, animal.userData.y - Math.sin(t * 1.5 - 0.6) * 0.09 - pointer.y * 0.08, 0);
-      animal.rotation.set(0.16, t * 0.06, Math.sin(t * 0.4) * 0.07 - 0.08);
+      seen += (progress() - seen) * 0.12;
+      const passing = Math.min(1, seen / 0.6);
+      for (const w of words) w.mesh.material.uniforms.shift.value = w.at - words[0].width / 2 - passing * (run + 1) + (1 - Math.min(1, seen * 14)) * 0.4 + ease(0.58, 0.68, seen) * -14;
+      const right = ease(0.64, 0.74, seen) - ease(0.82, 0.92, seen), left = ease(0.82, 0.92, seen);
+      const close = ease(0.62, 0.74, seen);
+      const size = (wide ? 0.82 : 0.62) + close * (wide ? 0.42 : 0.12);
+      animal.scale.setScalar(size);
+      animal.position.set(
+        (right - left) * across * (wide ? 0.4 : 0.12) + Math.sin(t * 0.35) * 0.1 + pointer.x * 0.25,
+        (wide ? 1.15 : 1.25) + close * 0.25 - Math.sin(t * 1.5 - 0.6) * 0.08 - pointer.y * 0.12, 0);
+      animal.rotation.set(0.14, t * 0.05 + seen * 4, (left - right) * 0.16 + Math.sin(t * 0.4) * 0.05);
       for (const b of blocks) {
-        b.mesh.position.y = ((((b.y + t * b.speed) % 1) + 1) % 1) * 6.4 - 3.2;
+        b.mesh.position.y = ((((b.y + t * b.speed + seen * 0.7) % 1) + 1) % 1) * 6.4 - 3.2;
         b.mesh.rotation.set(b.spin + t * 0.4, b.spin + t * 0.3, 0);
       }
+      caption?.style.setProperty("opacity", 1 - ease(0.56, 0.64, seen));
+      texts[0]?.classList.toggle("on", seen > 0.69 && seen < 0.84);
+      texts[1]?.classList.toggle("on", seen > 0.88);
+      marks.forEach((m, i) => m.classList.toggle("on", Math.round(seen * (marks.length - 1)) === i));
     },
   });
-  scene.add(new HemisphereLight("#ffffff", "#bfe8c4", 2), animal);
+  const sky = new Mesh(new PlaneGeometry(60, 30), new ShaderMaterial({ uniforms: { time }, vertexShader: flat, fragmentShader: skyFragment, depthWrite: false }));
+  sky.position.z = -14;
+  sky.renderOrder = -2;
+  scene.add(sky);
+  for (const w of words) { w.mesh.renderOrder = -1; scene.add(w.mesh); }
+  scene.add(new HemisphereLight("#ffffff", "#d5d8d6", 2), animal);
   const sun = new DirectionalLight("#fff", 2);
   sun.position.set(-3, 5, 4);
   scene.add(sun);
@@ -109,7 +191,7 @@ export function jelly(box) {
   bell.renderOrder = 2;
   animal.add(bell);
 
-  const black = new MeshStandardMaterial({ color: "#0c1a11", roughness: 0.5 });
+  const black = new MeshStandardMaterial({ color: "#0a0a0a", roughness: 0.5 });
   for (let i = 0; i < 22; i++) {
     const size = 0.03 + rand() * 0.07;
     const mesh = new Mesh(new BoxGeometry(size, size, size), black);

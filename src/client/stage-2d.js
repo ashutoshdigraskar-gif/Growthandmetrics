@@ -1,27 +1,14 @@
-// Canvas set-up without the 3D library: sizing, pause button, and resting off screen.
-export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// The same for flat canvas drawings, without the 3D library.
+import { isStill, onMotion, reduced } from "./motion.js";
 
-export function pauseButton(area, onChange) {
-  if (still) return;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "pause";
-  button.textContent = "Pause motion";
-  let paused = false;
-  button.addEventListener("click", () => {
-    paused = !paused;
-    button.textContent = paused ? "Play motion" : "Pause motion";
-    onChange(paused);
-  });
-  area.append(button);
-}
+export const still = reduced;
 
 export function canvasStage(box, draw) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   box.append(canvas);
   const c = canvas.getContext("2d");
-  let width = 1, height = 1, visible = false, paused = still, frame = 0, last = 0, time = 4;
+  let width = 1, height = 1, visible = false, frame = 0, last = 0, time = 4;
   const render = () => {
     c.clearRect(0, 0, width, height);
     draw(c, width, height, time);
@@ -34,7 +21,7 @@ export function canvasStage(box, draw) {
   };
   const update = () => {
     cancelAnimationFrame(frame);
-    if (!visible || paused) return;
+    if (!visible || isStill() || reduced) return;
     last = performance.now();
     frame = requestAnimationFrame(loop);
   };
@@ -48,6 +35,6 @@ export function canvasStage(box, draw) {
     render();
   }).observe(box);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(box);
-  pauseButton(box.parentElement, (value) => { paused = value; update(); });
+  onMotion(update);
   box.classList.add("ready");
 }

@@ -1,7 +1,8 @@
-// Shared set-up for the 3D scenes: sizing, pointer, pause button, and resting off screen.
+// Shared set-up for the 3D scenes: size, pointer, and resting when off screen or paused.
 import { PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { isStill, onMotion, reduced } from "./motion.js";
 
-export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const still = reduced;
 
 export function random(seed) {
   return () => {
@@ -12,14 +13,14 @@ export function random(seed) {
 
 export function stage(box, { fov, startAt = 0, layout, frame, paint }) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 1.75));
   renderer.domElement.setAttribute("aria-hidden", "true");
   box.append(renderer.domElement);
   const scene = new Scene();
   const camera = new PerspectiveCamera(fov, 1, 0.1, 100);
   const pointer = { x: 0, y: 0 };
   const size = { width: 1, height: 1 };
-  let time = startAt, last = 0, visible = false, paused = still;
+  let time = startAt, last = 0, visible = false;
 
   const render = () => {
     frame(time, pointer);
@@ -32,26 +33,19 @@ export function stage(box, { fov, startAt = 0, layout, frame, paint }) {
   };
   const update = () => {
     last = performance.now();
-    renderer.setAnimationLoop(visible && !paused ? loop : null);
+    renderer.setAnimationLoop(visible && !isStill() && !reduced ? loop : null);
   };
-  const area = box.parentElement;
-  if (!still) {
-    area.addEventListener("pointermove", (event) => {
-      const r = area.getBoundingClientRect();
-      pointer.x = ((event.clientX - r.left) / r.width) * 2 - 1;
-      pointer.y = ((event.clientY - r.top) / r.height) * 2 - 1;
-    });
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "pause";
-    button.textContent = "Pause motion";
-    button.addEventListener("click", () => {
-      paused = !paused;
-      button.textContent = paused ? "Play motion" : "Pause motion";
-      update();
-    });
-    area.append(button);
+  if (!reduced) {
+    addEventListener("pointermove", (event) => {
+      if (!visible) return;
+      const r = box.getBoundingClientRect();
+      pointer.x = Math.max(-1, Math.min(1, ((event.clientX - r.left) / r.width) * 2 - 1));
+      pointer.y = Math.max(-1, Math.min(1, ((event.clientY - r.top) / r.height) * 2 - 1));
+    }, { passive: true });
   }
+  onMotion(update);
+  // A paused scene still has to follow the scroll position.
+  addEventListener("scroll", () => { if (visible && (reduced || isStill())) render(); }, { passive: true });
   const begin = () => {
     new ResizeObserver(() => {
       size.width = box.clientWidth;

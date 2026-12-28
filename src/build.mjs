@@ -26,37 +26,72 @@ const electricJs = version("assets/js/electric.js");
 
 // ---- Pieces ----
 
-const link = (s) => `<a href="/services/${s.slug}/">${esc(s.name)}</a>`;
+const link = (s, extra = "") => `<a href="/services/${s.slug}/"${extra}>${esc(s.name)}</a>`;
 const inGroup = (key) => services.filter((s) => s.group === key);
-const columns = () => Object.entries(groups).map(([key, g]) => `<div><b>${g.name}</b>${inGroup(key).map(link).join("")}</div>`).join("");
-const scene = (name) => `<div class="scene" data-scene="${name}" data-file="${version(`assets/js/${name}.js`).replace("assets/js/", "")}"></div>`;
-const contactButton = `<a class="button" href="/contact/">Contact us</a>`;
+const columns = () => Object.entries(groups).map(([key, g]) => `<div><b>${g.name}</b>${inGroup(key).map((s) => link(s)).join("")}</div>`).join("");
+const scene = (name, cls = "") => `<div class="scene ${cls}" data-scene="${name}" data-file="${version(`assets/js/${name}.js`).replace("assets/js/", "")}"></div>`;
+const pill = (text, href, cls = "") => `<a class="button ${cls}" href="${href}"><span data-text="${esc(text)}">${esc(text)}</span></a>`;
+const contactButton = pill("Contact us", "/contact/");
 const crumbs = (trail) => `<nav aria-label="Breadcrumb"><ol class="crumbs">${trail.map(([name, path], i) => i === trail.length - 1 ? `<li aria-current="page">${esc(name)}</li>` : `<li><a href="${path}">${esc(name)}</a></li>`).join("")}</ol></nav>`;
 const table = (items) => `<dl class="table">${items.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`;
 const steps = (items) => `<ol class="steps">${items.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>`;
 const checks = (items) => `<ul class="checks">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
-const faqs = (items, title) => `<section class="section split"><h2>${title}</h2><div class="faq" style="margin-top:0">${items.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>`;
-const closing = (title, text) => `<section class="section dark"><div class="closing"><div><h2>${esc(title)}</h2><p class="intro">${esc(text)}</p></div><div class="buttons">${contactButton}</div></div></section>`;
-const copy = (trail, h1, lede, button = contactButton) => `<div class="copy">${crumbs(trail)}<h1>${esc(h1)}</h1><p class="lede">${esc(lede)}</p>${button && `<div class="buttons">${button}</div>`}</div>`;
+const faqs = (items, title) => `<section class="section grey"><div class="split"><h2>${title}</h2><div class="faq">${items.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>`;
 
-// Sample visits for the analytics chart, one value a day.
+// Large letters that rise into place one after another when the page opens.
+let letter = 0;
+const rising = (text) => {
+  letter = 0;
+  return `<span class="sr">${esc(text)}</span><span class="rise" aria-hidden="true">${text.split(" ").map((word) => `<span class="word">${[...word].map((c) => `<i style="--i:${letter++}">${esc(c)}</i>`).join("")}</span>`).join(" ")}</span>`;
+};
+
+// A strip of words that moves sideways. The copy is hidden from screen readers.
+const strip = (items, cls = "") => {
+  const list = items.map((i) => `<li>${i}</li>`).join("");
+  return `<div class="strip ${cls}"><ul>${list}</ul><ul aria-hidden="true" inert>${list}</ul></div>`;
+};
+const example = (s, cls = "") => `<figure class="example ${cls}" data-example="${s.slug}"><figcaption>Example</figcaption>${specimens[s.slug]}</figure>`;
+
+// Service groups as full panels that stack on top of each other while scrolling.
+const panels = () => `<div class="panels" id="services">${Object.entries(groups).map(([key, g]) => {
+  const list = inGroup(key);
+  return `<section class="panel panel-${key}"><div class="panel-text"><h3>${g.name}</h3><p>${g.line}</p><ul>${list.map((s) => `<li>${link(s, ` data-show="${s.slug}" data-cursor="Open"`)}</li>`).join("")}</ul></div><div class="cards" aria-hidden="true" inert>${list.map((s, i) => example(s, i ? "" : "on")).join("")}</div></section>`;
+}).join("")}</div>`;
+
+// Sample visits for the chart, one value a day.
 const visits = [184, 212, 259, 211, 216, 137, 172, 231, 294, 258, 302, 312, 214, 243, 386, 357, 344, 417, 382, 253, 286, 372, 391, 437, 414, 481, 349, 356, 512, 588];
-const ribbon = `<figure class="ribbon" data-values="${visits}" data-top="600">
-<figcaption><span>Website visits</span><span>Sample data</span></figcaption>
-<div class="value"><span class="digits"><span>5</span><span>8</span><span>8</span></span> visits</div>
+const ribbon = `<figure class="ribbon" data-values="${visits}" data-top="600" data-cursor="Drag">
+<figcaption><span>Website visits</span><span class="delta"></span></figcaption>
+<div class="value"><span class="digits"><span>3</span><span>9</span><span>1</span></span> visits</div>
 <div class="plot"><svg aria-hidden="true"></svg><div class="scale" aria-hidden="true"><span>600</span><span>300</span><span>0</span></div><input type="range" min="0" max="${visits.length - 1}" value="${visits.length - 8}" aria-label="Day"></div>
 <div class="days" aria-hidden="true"><span>Day 1</span><span>Day ${visits.length}</span><span class="pill">Day ${visits.length - 7}</span></div>
-<p class="delta" style="margin-top:1rem"></p>
-<details><summary>Show as a table</summary><div class="scroll" tabindex="0"><table><tr><th>Day</th><th>Visits</th></tr>${visits.map((v, i) => `<tr><td>${i + 1}</td><td>${v}</td></tr>`).join("")}</table></div></details></figure>`;
+<details><summary>Sample data. Show as a table</summary><div class="scroll" tabindex="0"><table><tr><th>Day</th><th>Visits</th></tr>${visits.map((v, i) => `<tr><td>${i + 1}</td><td>${v}</td></tr>`).join("")}</table></div></details></figure>`;
 
-// Five pages have a head of their own. The rest show an example of the work.
+// The scroll scene with the jellyfish: words pass behind it, then two short texts.
+const drift = (words, title, caption, texts, extra = "") => `<section class="drift" data-words="${words.join("|")}"><div class="drift-view">${scene("jelly")}
+<div class="ticks" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => `<i>${i % 4 ? "" : `0${i / 4 + 1}`}</i>`).join("")}</div>
+<div class="caption">${extra}${title}<p>${caption}</p></div>
+${texts.map((t) => `<div class="drift-text">${t}</div>`).join("")}</div></section>`;
+
+const light = '<div class="light" aria-hidden="true"><i></i><i></i></div>';
+const topicStrip = strip(["Logo design", "Naming", "Brand strategy", "Color", "Typography", "Tone of voice", "Guidelines", "Packaging"], "small");
+
+// Four pages open with a reference scene. The rest open on the wall with an example of the work.
 const heads = {
-  "seo-aeo-geo-llmo": (s, trail) => `<section class="head planet dark">${scene("planet")}${copy(trail, s.h1, "Customers search on Google, ask AI tools and check maps. We make sure they find you, and find the right facts.")}</section>`,
-  "website-development": (s, trail) => `<section class="head jelly">${crumbs(trail)}<h1><span>Website</span> <span>development</span></h1>${scene("jelly")}<div class="copy"><p class="lede">Fast, clear websites that are ready for search and easy to buy from.</p><div class="buttons">${contactButton}</div></div></section>`,
-  branding: (s, trail) => `<section class="head light-head"><div class="light" aria-hidden="true"><i></i><i></i></div>${copy(trail, s.h1, "Strategy, name, logo, colors and voice that belong together.")}</section>`,
-  "analytics-tracking": (s, trail) => `<section class="head with-example">${copy(trail, s.h1, "Move along the chart to read a day and compare it with the one before.")}${ribbon}</section>`,
+  "seo-aeo-geo-llmo": (s, trail) => `<section class="head planet">${scene("planet")}<div class="copy">${crumbs(trail)}<h1>${rising("SEO, AEO, GEO and LLMO")}</h1><p class="lede">One plan, so that customers find you on Google, in AI answers and on maps, and find the right facts.</p><div class="buttons">${contactButton}</div></div></section>`,
+  "website-development": (s, trail) => drift(["WEBSITES THAT", "LOAD FAST", "READ CLEARLY", "AND SELL"], `<h1>${esc(s.h1)}</h1>`, "Scroll to see how we think about them", [
+    "<p>Every page starts with the question a buyer asks first, and answers it in plain words.</p>",
+    `<p>Hand-coded, or easy for your team to edit. We recommend one after hearing who will look after it.</p>${contactButton}`], crumbs(trail)),
+  branding: (s, trail) => `<section class="head light-head">${light}<div class="copy">${topicStrip}<h1>${esc(s.h1)}</h1><p class="lede">Strategy, name, logo, colors and voice that belong together, wherever people meet you.</p><div class="buttons">${contactButton}${pill("See what is included", "#included", "quiet dot")}</div></div></section>`,
+  "analytics-tracking": (s, trail) => `<section class="head wall wide-example"><div class="copy">${crumbs(trail)}<h1>${rising("Numbers you can act on")}</h1><p class="lede">${esc(s.h1)}. Move along the chart to read a day and compare it with the one before.</p><div class="buttons">${contactButton}</div></div>${ribbon}</section>`,
 };
-const exampleHead = (s, trail) => `<section class="head with-example">${copy(trail, s.h1, groups[s.group].line)}<figure class="example"><figcaption>Example</figcaption>${specimens[s.slug]}</figure></section>`;
+const shortTitle = {
+  "google-business-profile": "Win the map", "content-marketing": "Say what only you know", "google-ads": "Ads that bring enquiries", "meta-ads": "Stop the scroll",
+  ppc: "One budget, every platform", "social-media-marketing": "Social with a reason", "social-media-management": "Your feed, handled", "photo-video-shoots": "Shoot once, use it everywhere",
+  "app-development": "Apps with one clear job", "conversion-optimization": "More from every visit", crm: "No lead forgotten", "email-marketing": "Emails worth opening", "whatsapp-marketing": "Reply in seconds",
+};
+const exampleHead = (s, trail) => `<section class="head wall with-example"><div class="copy">${crumbs(trail)}<h1><span class="kicker">${esc(s.long)}</span> ${rising(shortTitle[s.slug])}</h1><p class="lede">${esc(groups[s.group].line)}</p><div class="buttons">${contactButton}</div></div><div class="tilt">${example(s, "on")}</div></section>`;
+const plainHead = (trail, title, lede, extra = "") => `<section class="head wall"><div class="copy">${crumbs(trail)}<h1>${rising(title)}</h1><p class="lede">${esc(lede)}</p>${extra}</div></section>`;
 
 const contactLines = [
   site.phone && `<a href="tel:${site.phone.replace(/[^+\d]/g, "")}">${esc(site.phone)}</a>`,
@@ -90,7 +125,7 @@ function markup({ path, title, desc, trail, service, faq }) {
 
 const pages = [];
 function page(path, options, body) {
-  const { title, desc, index = true } = options;
+  const { title, desc, index = true, closing = "Tell us your goal and what you have tried so far." } = options;
   const current = (p) => (path === p ? ' aria-current="page"' : "");
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -107,28 +142,28 @@ ${index ? `<link rel="canonical" href="${site.url}${path}">\n<meta name="robots"
 <meta property="og:url" content="${site.url}${path}">
 <meta property="og:image" content="${site.url}/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a130d">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" href="/assets/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/${css}">
 <script type="module" src="/${siteJs}"></script>
 <script type="module" src="/${electricJs}"></script>
 ${index ? `<script type="application/ld+json">${markup({ path, ...options })}</script>` : ""}
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <a class="logo" href="/"><img src="/assets/logo.svg" alt="${site.name} home" width="1530" height="260"><span class="electric" data-src="/assets/logo-mark.svg" aria-hidden="true"></span></a>
-<nav aria-label="Main">
-<details class="menu"><summary>Services</summary><div class="menu-panel">${columns()}</div></details>
-<a class="about-link" href="/about/"${current("/about/")}>About</a>
-<a class="button" href="/contact/"${current("/contact/")}>Contact</a>
+<nav class="line-nav" aria-label="Main">
+${[["Services", "/services/"], ["AI search", "/services/seo-aeo-geo-llmo/"], ["Websites", "/services/website-development/"], ["About", "/about/"], ["Contact", "/contact/"]].map(([n, p]) => `<a href="${p}"${current(p)}>${n}</a>`).join("")}
 </nav>
+<details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="All pages"><div class="menu-main"><a href="/">Home</a><a href="/services/">Services</a><a href="/about/">About</a><a href="/contact/">Contact</a></div><div class="menu-services">${columns()}</div></nav></details>
 </header>
 <main id="main">${body}</main>
 <footer class="site-footer">
-<nav class="cols" aria-label="All services">${columns()}</nav>
+<div class="footer-top">${path === "/contact/" ? "" : scene("mesh")}<h2><a href="/contact/" data-cursor="Write to us">Let’s grow</a></h2><p>${closing}</p>${contactButton}</div>
+<nav class="cols" aria-label="Services">${columns()}</nav>
 <div class="base"><span>© ${today.slice(0, 4)} ${site.name}</span><a href="/services/">All services</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a>${contactLines.concat(site.social.map((u) => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace("www.", ""))}</a>`)).map((l) => `<span>${l}</span>`).join("")}</div>
 </footer>
 </body>
@@ -154,17 +189,16 @@ const homeFaq = [
 page("/", {
   title: "Growth And Metrics | Digital Marketing Agency", faq: homeFaq,
   desc: "Growth And Metrics is a digital marketing agency for SEO, AI search, Google and Meta Ads, social media, branding, websites, apps, CRM and WhatsApp.",
-}, `<section class="home-hero dark"><h1><span class="huge">Built for growth</span> ${scene("ring").replace("div class", "span class").replace("</div>", "</span>")}<span class="under">A digital marketing agency for search, ads, social media and websites</span></h1><div class="buttons">${contactButton}<a class="button quiet" href="/services/">See all services</a></div></section>
-<section class="section split"><h2>What Growth And Metrics does</h2><p class="big">We help businesses get found on Google and in AI answers, win customers through ads, social media and better websites, and keep them with CRM, email and WhatsApp. Every service is tied to a number you care about, such as enquiries, bookings or sales.</p></section>
-<section class="section mist"><h2>Your customer’s path, and where we help</h2><ol class="path">${Object.entries(groups).map(([key, g]) => `<li><h3>${g.name}</h3><p>${g.line}</p><ul>${inGroup(key).map((s) => `<li>${link(s)}</li>`).join("")}</ul></li>`).join("")}</ol></section>
-<section class="section dark"><h2>Which service should come first?</h2><div class="cases">${[
-  ["You need enquiries this month", "Start with ads and a page that makes it easy to get in touch.", ["google-ads", "conversion-optimization"]],
-  ["Competitors show up and you do not", "Start with search, and with your Google listing if customers are nearby.", ["seo-aeo-geo-llmo", "google-business-profile"]],
-  ["Enquiries arrive but few people buy", "Start with faster replies and steady follow-up.", ["crm", "whatsapp-marketing"]],
-].map(([t, d, l]) => `<div><h3>${t}</h3><p>${d}</p>${l.map((s) => link(bySlug[s])).join("<br>")}</div>`).join("")}</div></section>
-<section class="section"><h2>How we work</h2>${steps([["Measure", "We record where you stand today and check that the tracking can be trusted."], ["Choose", "We agree on the few changes most likely to matter, and what we will leave alone."], ["Do the work", "One plan covers every channel, with clear owners and dates."], ["Report and adjust", "You see results against the starting point and decide what comes next."]])}</section>
-${faqs(homeFaq, "Common questions").replace('class="section split"', 'class="section split mist"')}
-${closing("Tell us what you want to grow", "Share your website and your goal. We will reply with the questions we would ask first.")}`);
+}, `<section class="home-hero wall">${scene("spray")}<h1><span class="huge">${rising("Built for growth")}</span> <span class="under">A digital marketing agency for search, ads, social media and websites</span></h1>${scene("ring")}<div class="buttons">${contactButton}${pill("See all services", "#services", "quiet")}</div></section>
+<section class="head light-head statement">${light}<div class="copy">${strip(["SEO", "AI search", "Google Ads", "Meta Ads", "Social media", "Branding", "Shoots", "Websites", "Apps", "CRM", "Email", "WhatsApp"], "small")}<h2 class="soft">Get found, get chosen and stay remembered.</h2><p class="lede">Growth And Metrics is a digital marketing agency. We help businesses show up on Google and in AI answers, win customers through ads, social media and better websites, and keep them with CRM, email and WhatsApp.</p><div class="buttons">${pill("Start a conversation", "/contact/")}${pill("How we work", "#how", "quiet dot")}</div></div><div class="platforms"><p>Platforms our services cover</p>${strip(["Google Ads", "Search Console", "Google Analytics", "Google Business Profile", "Facebook", "Instagram", "WhatsApp", "LinkedIn", "YouTube", "Microsoft Advertising"])}</div></section>
+<section class="head planet services-head">${scene("planet")}<div class="copy"><h2>Seventeen services. One orbit.</h2><p class="lede">Search, ads, social, websites and follow-up pull in the same direction, because one plan holds them together.</p></div></section>
+${panels()}
+${drift(["WEBSITES THAT", "LOAD FAST", "READ CLEARLY", "AND SELL"], "<h2>Websites and apps</h2>", "Planned around the questions a buyer asks", [
+  "<p>Every page starts with the question a buyer asks first, and answers it in plain words.</p>",
+  `<p>Hand-coded, or easy for your team to edit. You choose with our advice.</p>${pill("Website development", "/services/website-development/")}`])}
+<section class="section black numbers"><div><h2>See what changed, and why</h2><p class="lede">Move along the line. A good report works the same way: one number, the day before, and what we do next.</p><p><a href="/services/analytics-tracking/">Analytics and tracking</a></p></div>${ribbon}</section>
+<section class="section" id="how"><h2>How we work</h2>${steps([["Measure", "We record where you stand today and check that the tracking can be trusted."], ["Choose", "We agree on the few changes most likely to matter, and what we will leave alone."], ["Do the work", "One plan covers every channel, with clear owners and dates."], ["Report and adjust", "You see results against the starting point and decide what comes next."]])}</section>
+${faqs(homeFaq, "Common questions")}`);
 
 // ---- Services ----
 
@@ -172,9 +206,10 @@ const servicesTrail = [["Home", "/"], ["Services", "/services/"]];
 page("/services/", {
   title: "Digital Marketing Services | Growth And Metrics", trail: servicesTrail,
   desc: "All digital marketing services from Growth And Metrics: SEO, AEO, GEO, LLMO, Google Ads, Meta Ads, social media, branding, websites, apps, CRM and more.",
-}, `<section class="head">${copy(servicesTrail, "Digital marketing services, from first search to repeat sale", "Take one service, or combine a few that support each other.")}</section>
-<section class="section">${Object.entries(groups).map(([key, g]) => `<div class="group"><div><h2>${g.name}</h2><p>${g.line}</p></div><ul>${inGroup(key).map((s) => `<li>${link(s)}<p>${esc(s.desc)}</p></li>`).join("")}</ul></div>`).join("")}</section>
-${closing("Not sure where to start?", "Describe the problem in your own words. We will suggest the smallest useful first step.")}`);
+  closing: "Not sure where to start? Describe the problem in your own words.",
+}, `${plainHead(servicesTrail, "Digital marketing services", "From the first search to the repeat sale. Take one service, or combine a few that support each other.")}
+${panels()}
+<section class="section"><h2>All services at a glance</h2>${`<dl class="table">${services.map((s) => `<div><dt>${link(s)}</dt><dd>${esc(s.desc)}</dd></div>`).join("")}</dl>`}</section>`);
 
 const answerTitle = {
   "google-business-profile": "What is Google Business Profile management?", "google-ads": "What does Google Ads management include?",
@@ -183,17 +218,17 @@ const answerTitle = {
 for (const s of services) {
   const trail = [...servicesTrail, [s.name, `/services/${s.slug}/`]];
   const name = inSentence(s.name);
-  const parts = s.parts && `<section class="section"><h2>${esc(s.partsH)}</h2><div class="parts">${s.parts.map((p) => `<div id="${p.id}"><h3>${p.name}: ${p.goal.toLowerCase()}<small>${p.long}</small></h3><p>${esc(p.text)}</p>${checks(p.points)}</div>`).join("")}</div></section>`;
-  const included = s.included && `<section class="section" style="padding-top:0"><h2>What is included</h2>${table(s.included)}</section>`;
-  const problem = `<section class="section split"><h2>${esc(s.problemH)}</h2><div class="prose">${s.problem.map((p) => `<p>${esc(p)}</p>`).join("")}</div></section>`;
-  page(`/services/${s.slug}/`, { title: s.title, desc: s.desc, trail, service: s, faq: s.faq }, `${(heads[s.slug] ?? exampleHead)(s, trail)}
-<section class="section dark split"><h2>${s.answerH ?? answerTitle[s.slug] ?? `What is ${name}?`}</h2><p class="big">${esc(s.answer)}</p></section>
-${parts ? parts + problem.replace('split"', 'split" style="padding-top:0"') : problem + included}
-<section class="section mist"><h2>How it works</h2>${steps(s.steps)}</section>
-<section class="section two"><div><h2>What we measure</h2>${checks(s.measure)}</div><div><h2>${esc(s.noteH)}</h2><p>${esc(s.note)}</p></div></section>
-${faqs(s.faq, "Common questions").replace('class="section split"', 'class="section split" style="padding-top:0"')}
-<section class="section mist"><h2>Works well with</h2><div class="next">${s.related.map((r) => `<div>${link(bySlug[r])}<p>${esc(bySlug[r].desc.split(/(?<=\.) /)[0])}</p></div>`).join("")}</div></section>
-${closing("Tell us what you want to change", `Say what you have tried with ${name} so far, or that you are starting fresh.`)}`);
+  const middle = s.parts
+    ? `<section class="section black"><h2>${esc(s.partsH)}</h2><div class="parts">${s.parts.map((p) => `<div id="${p.id}"><h3><b>${p.name}</b> ${p.goal}</h3><p class="full">${p.long}</p><p>${esc(p.text)}</p>${checks(p.points)}</div>`).join("")}</div></section>`
+    : `<section class="section black" id="included"><h2>What is included</h2>${table(s.included)}</section>`;
+  page(`/services/${s.slug}/`, { title: s.title, desc: s.desc, trail, service: s, faq: s.faq, closing: `Say what you have tried with ${name} so far, or that you are starting fresh.` }, `${(heads[s.slug] ?? exampleHead)(s, trail)}
+${strip(services.filter((o) => o !== s).map((o) => link(o)), "links")}
+<section class="section"><div class="split"><h2>${s.answerH ?? answerTitle[s.slug] ?? `What is ${name}?`}</h2><div class="prose"><p class="big">${esc(s.answer)}</p><h3>${esc(s.problemH)}</h3>${s.problem.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div></section>
+${middle}
+<section class="section"><h2>How it works</h2>${steps(s.steps)}</section>
+<section class="section two"><div class="box"><h2>What we measure</h2>${checks(s.measure)}</div><div class="box accent"><h2>${esc(s.noteH)}</h2><p>${esc(s.note)}</p></div></section>
+${faqs(s.faq, "Common questions")}
+<section class="section"><h2>Works well with</h2><div class="next">${s.related.map((r) => `<a href="/services/${r}/" data-cursor="Open">${example(bySlug[r]).replace("<figure", '<figure aria-hidden="true"')}<b>${esc(bySlug[r].name)}</b></a>`).join("")}</div></section>`);
 }
 
 // ---- About, contact, privacy, not found ----
@@ -202,34 +237,35 @@ const aboutTrail = [["Home", "/"], ["About", "/about/"]];
 page("/about/", {
   title: "About Growth And Metrics | Digital Marketing Agency", trail: aboutTrail,
   desc: "How Growth And Metrics works: one plan across search, ads, social media and websites, clear reporting, and accounts that stay in your name.",
-}, `<section class="head">${copy(aboutTrail, "Marketing should explain itself", "You should know what is being done, why it was chosen and what it brought in.")}</section>
-<section class="section split"><h2>Who we are</h2>${site.about ? `<p class="big">${esc(site.about)}</p>` : `<p class="gap">who runs the agency, their experience, where you are based and who you work with. Real names and photos help customers and search engines trust the site.</p>`}</section>
-<section class="section" style="padding-top:0"><h2>What you can expect from us</h2>${table([["One plan", "Search, ads, content and follow-up support each other instead of competing for credit."], ["Your accounts stay yours", "Ad accounts, analytics, domains and profiles are set up in your company’s name."], ["Plain reports", "You see the numbers that matter, including the ones that went down."], ["No shortcuts", "We do not buy links, reviews or followers, and we do not promise rankings."]])}</section>
-${closing("See if we are a good fit", "Tell us about your business and what you expect from an agency.")}`);
+  closing: "See if we are a good fit.",
+}, `${plainHead(aboutTrail, "Marketing that explains itself", "You should know what is being done, why it was chosen and what it brought in.")}
+<section class="section"><div class="split"><h2>Who we are</h2>${site.about ? `<p class="big">${esc(site.about)}</p>` : `<p class="gap">who runs the agency, their experience, where you are based and who you work with. Real names and photos help customers and search engines trust the site.</p>`}</div></section>
+<section class="section black"><h2>What you can expect</h2>${table([["One plan", "Search, ads, content and follow-up support each other instead of competing for credit."], ["Your accounts stay yours", "Ad accounts, analytics, domains and profiles are set up in your company’s name."], ["Plain reports", "You see the numbers that matter, including the ones that went down."], ["No shortcuts", "We do not buy links, reviews or followers, and we do not promise rankings."]])}</section>`);
 
 const contactTrail = [["Home", "/"], ["Contact", "/contact/"]];
 page("/contact/", {
   title: "Contact Growth And Metrics | Digital Marketing Agency", trail: contactTrail,
   desc: "Contact Growth And Metrics about SEO, ads, social media, websites, apps, CRM or WhatsApp marketing. Tell us your goal and what you have tried.",
-}, `<section class="head mesh">${scene("mesh")}${copy(contactTrail, "Tell us what you want to grow", "A few lines about your business, your goal and what you have tried is enough to start.", "")}</section>
-<section class="section split"><div class="prose"><h2>Contact details</h2>${contactLines.length ? contactLines.map((l) => `<p>${l}</p>`).join("") : `<p class="gap">your email address, phone number and WhatsApp number.</p>`}</div>
+  closing: "We reply with the questions we would ask first.",
+}, `<section class="head mesh">${scene("mesh")}<div class="copy">${crumbs(contactTrail)}<h1>${rising("Tell us what you want to grow")}</h1><p class="lede">A few lines about your business, your goal and what you have tried is enough to start.</p>
+<h2 class="small">Contact details</h2>${contactLines.length ? contactLines.map((l) => `<p>${l}</p>`).join("") : `<p class="gap">your email address, phone number and WhatsApp number.</p>`}</div>
 <form data-contact data-whatsapp="${esc(site.whatsapp)}" data-email="${esc(site.email)}">
 <label>Your name<input name="name" autocomplete="name" required></label>
 <label>Email or phone number<input name="reply" required></label>
 <label>What do you need help with?<select name="service"><option>Not sure yet</option>${services.map((s) => `<option>${esc(s.name)}</option>`).join("")}</select></label>
-<label>Your message<textarea name="message" rows="6" required></textarea></label>
-<button class="button">${site.whatsapp ? "Continue in WhatsApp" : site.email ? "Continue in email" : "Send message"}</button>
+<label>Your message<textarea name="message" rows="5" required></textarea></label>
+<button class="button"><span data-text="${site.whatsapp ? "Continue in WhatsApp" : site.email ? "Continue in email" : "Send message"}">${site.whatsapp ? "Continue in WhatsApp" : site.email ? "Continue in email" : "Send message"}</span></button>
 <p role="status"></p></form></section>`);
 
 const privacyTrail = [["Home", "/"], ["Privacy", "/privacy/"]];
 page("/privacy/", {
   title: "Privacy | Growth And Metrics", trail: privacyTrail,
   desc: "What this website collects, what happens when you use the contact form, and which other services are involved.",
-}, `<section class="head">${copy(privacyTrail, "Privacy", "This website does not set cookies and has no analytics or advertising tags.", "")}</section>
+}, `${plainHead(privacyTrail, "Privacy", "This website does not set cookies and has no analytics or advertising tags.")}
 <section class="section">${table([["The contact form", "The form does not store anything on this website. It opens WhatsApp or your email app with your message filled in, and we receive it only if you press send there."], ["Server logs", "Our web host keeps standard server logs, which include IP addresses, to run and protect the site."], ["Your message", "We use what you send to reply to you. You can ask us to delete it at any time through the contact page."]])}</section>`);
 
 page("/404.html", { title: "Page not found | Growth And Metrics", desc: "This page does not exist.", index: false },
-  `<section class="head" style="min-height:32rem"><h1>This page does not exist</h1><p class="lede">The address may have changed. The services page lists everything we do.</p><div class="buttons"><a class="button" href="/services/">See all services</a></div></section>`);
+  plainHead([["Home", "/"], ["Not found", "/404.html"]], "This page is gone", "The address may have changed. The services page lists everything we do.", `<div class="buttons">${pill("See all services", "/services/")}</div>`));
 
 writeFileSync(join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

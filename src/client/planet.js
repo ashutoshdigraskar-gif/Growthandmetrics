@@ -64,7 +64,7 @@ export function planet(box) {
         float radius = 0.62 * sqrt(clamp(light, 0.0, 1.0));
         float dot = smoothstep(radius, radius - 0.22, length(fract(grid) - 0.5));
         vec3 ink = seen.rgb / max(max(seen.r, seen.g), 0.05);
-        gl_FragColor = vec4(mix(vec3(0.92, 0.97, 0.9), ink, 0.8), dot * step(0.07, light) * step(0.1, seen.a));
+        gl_FragColor = vec4(mix(vec3(0.96), ink, 0.8), dot * step(0.07, light) * step(0.1, seen.a));
         #include <colorspace_fragment>
       }`,
   });
@@ -81,14 +81,14 @@ export function planet(box) {
       return {
         radius, angle: rand() * Math.PI * 2, speed: 0.17 / Math.pow(radius, 1.5),
         lift: (rand() - 0.5) * 0.2 * (rand() + 0.3), size: k === 2 ? 0.006 + rand() * 0.012 : 0.014 + Math.pow(rand(), 5) * 0.1,
-        spin: rand() * 6, turn: 0.2 + rand() * 0.8, green: rand() > 0.86,
+        spin: rand() * 6, turn: 0.2 + rand() * 0.8, green: rand() > 0.93,
       };
     });
     mesh.frustumCulled = false;
     system.add(mesh);
     return { mesh, rocks };
   });
-  const ball = new Mesh(cratered(), new MeshStandardMaterial({ color: "#f4f8ef", roughness: 1 }));
+  const ball = new Mesh(cratered(), new MeshStandardMaterial({ color: "#f5f5f2", roughness: 1 }));
   system.add(ball);
   const sun = LIGHT.clone(), turn = new Object3D();
 
@@ -117,7 +117,7 @@ export function planet(box) {
           mesh.setMatrixAt(i, helper.matrix);
           const along = place.dot(sun); // behind the planet, in its shadow
           const shaded = along < 0 && place.addScaledVector(sun, -along).length() < 1;
-          mesh.setColorAt(i, color.set(r.green ? "#c4ff00" : "#f4f8ef").multiplyScalar(shaded ? 0.1 : 1));
+          mesh.setColorAt(i, color.set(r.green ? "#c4ff00" : "#f5f5f2").multiplyScalar(shaded ? 0.1 : 1));
         });
         mesh.instanceMatrix.needsUpdate = true;
         mesh.instanceColor.needsUpdate = true;

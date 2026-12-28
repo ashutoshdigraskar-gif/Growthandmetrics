@@ -9,30 +9,106 @@ document.addEventListener("keydown", (event) => {
   menu.querySelector("summary").focus();
 });
 
-// Scenes load after the page, and only on the pages that use them.
+// Scenes load after the page, each when the visitor comes near it.
 const addScenes = () => {
-  for (const box of document.querySelectorAll("[data-scene]")) {
-    import(new URL(box.dataset.file, import.meta.url).href)
-      .then((scene) => scene[box.dataset.scene]?.(box))
-      .catch((error) => console.warn("Scene not shown:", error.message));
-  }
+  const near = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      near.unobserve(target);
+      import(new URL(target.dataset.file, import.meta.url).href)
+        .then((scene) => scene[target.dataset.scene](target))
+        .catch((error) => console.warn("Scene not shown:", error.message));
+    }
+  }, { rootMargin: "700px" });
+  document.querySelectorAll("[data-scene]").forEach((box) => near.observe(box));
 };
 if (document.readyState === "complete") addScenes(); else addEventListener("load", addScenes);
 
-// Branding page: the light is drawn in CSS and paused here.
-const light = document.querySelector(".light");
-if (light && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "pause";
-  button.textContent = "Pause motion";
-  button.addEventListener("click", () => {
-    button.textContent = light.classList.toggle("paused") ? "Play motion" : "Pause motion";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const make = (tag, cls, html = "") => {
+  const element = document.createElement(tag);
+  element.className = cls;
+  element.innerHTML = html;
+  document.body.append(element);
+  return element;
+};
+
+// One switch for all movement, bottom left.
+if (!reduced) {
+  const motion = make("button", "motion", "<i></i><i></i><i></i> <span>Pause motion</span>");
+  motion.type = "button";
+  motion.addEventListener("click", () => {
+    const still = document.documentElement.classList.toggle("still");
+    motion.lastElementChild.textContent = still ? "Play motion" : "Pause motion";
+    dispatchEvent(new Event("motionchange"));
   });
-  light.parentElement.append(button);
 }
 
-// Analytics page: scrub the ribbon to read a day and compare it with the one before.
+// Round button, bottom right: fills as you read and takes you back to the top.
+const up = make("a", "up", '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1"/><path d="M24 32V16M17 23l7-7 7 7"/></svg>');
+up.href = "#top";
+up.setAttribute("aria-label", "Back to top");
+const header = document.querySelector(".site-header");
+const onScroll = () => {
+  const length = document.documentElement.scrollHeight - innerHeight;
+  up.style.setProperty("--read", length > 0 ? scrollY / length : 0);
+  up.classList.toggle("on", scrollY > 500);
+  header.classList.toggle("moved", scrollY > 40);
+};
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// Cursor: a dot and a trailing ring that opens into a label over larger targets.
+if (!reduced && matchMedia("(pointer: fine)").matches) {
+  const ring = make("div", "cursor", "<span></span>");
+  ring.setAttribute("aria-hidden", "true");
+  const label = ring.firstElementChild;
+  let x = 0, y = 0, rx = 0, ry = 0, frame = 0;
+  const follow = () => {
+    rx += (x - rx) * 0.2;
+    ry += (y - ry) * 0.2;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    frame = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(follow) : 0;
+  };
+  addEventListener("pointermove", (event) => {
+    ({ clientX: x, clientY: y } = event);
+    if (!ring.classList.contains("on")) { rx = x; ry = y; ring.classList.add("on"); }
+    const target = event.target.closest?.("[data-cursor], a, button, summary, input, select, textarea");
+    const text = target?.dataset.cursor;
+    if (text) label.textContent = text;
+    ring.classList.toggle("wide", Boolean(text));
+    ring.classList.toggle("over", Boolean(target) && !text);
+    frame ||= requestAnimationFrame(follow);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => ring.classList.remove("on"));
+
+  // Buttons lean towards the pointer, and example cards tilt with it.
+  for (const button of document.querySelectorAll(".button, .up")) {
+    button.addEventListener("pointermove", (event) => {
+      const r = button.getBoundingClientRect();
+      button.style.translate = `${(event.clientX - r.left - r.width / 2) * 0.18}px ${(event.clientY - r.top - r.height / 2) * 0.28}px`;
+    });
+    button.addEventListener("pointerleave", () => { button.style.translate = ""; });
+  }
+  for (const box of document.querySelectorAll(".head.with-example, .panel")) {
+    box.addEventListener("pointermove", (event) => {
+      const r = box.getBoundingClientRect();
+      box.style.setProperty("--tx", ((event.clientX - r.left) / r.width - 0.5).toFixed(3));
+      box.style.setProperty("--ty", ((event.clientY - r.top) / r.height - 0.5).toFixed(3));
+    }, { passive: true });
+  }
+}
+
+// Services: pointing at a name brings its example to the front.
+for (const name of document.querySelectorAll("[data-show]")) {
+  const show = () => {
+    for (const card of name.closest(".panel").querySelectorAll(".example")) card.classList.toggle("on", card.dataset.example === name.dataset.show);
+  };
+  name.addEventListener("pointerenter", show);
+  name.addEventListener("focus", show);
+}
+
+// Chart: scrub the ribbon to read a day and compare it with the one before.
 const ribbon = document.querySelector(".ribbon");
 if (ribbon) {
   const data = ribbon.dataset.values.split(",").map(Number);
@@ -52,13 +128,13 @@ if (ribbon) {
       return `${d}C${mid},${py} ${mid},${y} ${x},${y}`;
     }, "");
     const [x, y] = at[now];
-    svg.innerHTML = `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c4ff00" stop-opacity=".38"/><stop offset="1" stop-color="#c4ff00" stop-opacity="0"/></linearGradient></defs>
-      ${[0, 0.5, 1].map((k) => `<path d="M0,${h * k}H${w}" stroke="#4b5b50" stroke-dasharray="2 4"/>`).join("")}
-      <path d="${line(at)}" fill="none" stroke="#65756a" stroke-width="2"/>
+    svg.innerHTML = `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c4ff00" stop-opacity=".34"/><stop offset="1" stop-color="#c4ff00" stop-opacity="0"/></linearGradient></defs>
+      ${[0, 0.5, 1].map((k) => `<path d="M0,${h * k}H${w}" stroke="#444" stroke-dasharray="2 4"/>`).join("")}
+      <path d="${line(at)}" fill="none" stroke="#777" stroke-width="2"/>
       <path d="${line(at.slice(0, now + 1))}L${x},${h}L0,${h}Z" fill="url(#fade)"/>
       <path d="${line(at.slice(0, now + 1))}" fill="none" stroke="#c4ff00" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M${x},${y}V${h}" stroke="#c4ff00" stroke-width="1.5"/>
-      <circle cx="${x}" cy="${y}" r="6.5" fill="#c4ff00" stroke="#0a130d" stroke-width="3"/>`;
+      <circle cx="${x}" cy="${y}" r="6.5" fill="#c4ff00" stroke="#0a0a0a" stroke-width="3"/>`;
     const text = String(data[now]).padStart(3, " ");
     [...digits.children].forEach((d, i) => {
       if (d.textContent === text[i]) return;

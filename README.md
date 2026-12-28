@@ -29,17 +29,19 @@ Then run `node src/build.mjs` (Node 18 or newer, nothing to install) and commit 
 
 ## Animations
 
-Each one is used in a single place. The code is in `src/client`.
+Scenes load only when a visitor comes near them. The code is in `src/client`.
 
-| Where | File |
-| --- | --- |
-| Header logo, every page | `electric.jsx`, using ElectricLogo from [React Bits](https://reactbits.dev) |
-| Home | `ring.js` |
-| SEO, AEO, GEO and LLMO | `planet.js` |
-| Website development | `jelly.js` |
-| Contact | `mesh.js` |
-| Branding | `.light` in `assets/css/site.css` |
-| Analytics | `.ribbon` in `assets/js/site.js` |
+| What | Where it shows | File |
+| --- | --- | --- |
+| Electric logo | Header, every page | `electric.jsx`, using ElectricLogo from [React Bits](https://reactbits.dev) |
+| Hanging ring | Home | `ring.js` |
+| Spray paint cursor | Home, first screen | `spray.js` |
+| Planet | Home, and SEO, AEO, GEO and LLMO | `planet.js` |
+| Jellyfish scroll scene | Home, and website development | `jelly.js` |
+| Dot waves | Footer, and the top of Contact | `mesh.js` |
+| Edge light | Home, and branding | `.light` in `assets/css/site.css` |
+| Chart | Home, and analytics | `.ribbon` in `assets/js/site.js` |
+| Cursor, buttons, back to top, pause motion | Every page | `assets/js/site.js` |
 
 After changing a file in `src/client`, run `npm install && npm run build` in that folder, then `node src/build.mjs`.
 

@@ -3,6 +3,10 @@
 const row = (cells, cls = "") => `<div class="row ${cls}">${cells.map((c) => `<span>${c}</span>`).join("")}</div>`;
 
 export const specimens = {
+  "seo-aeo-geo-llmo": `<div class="search">how much does a kitchen refit cost</div><p class="quiet">AI answer</p><p>Most refits are priced by room size, units and labor. <mark>Your price guide</mark> lists each part with a range.</p><div class="chips"><span>Source: your website</span><span>+3</span></div>`,
+  "website-development": `<div class="browser"><i></i><i></i><i></i></div><h3>Say what you do in one line</h3><p>Then show the price, the proof and one clear next step.</p><div class="chips strong"><span>Get my price</span></div><p class="quiet">Checked on ordinary phones, by keyboard and by screen reader.</p>`,
+  branding: `<div class="swatches"><i></i><i></i><i></i><i></i></div><p class="type">Aa</p>${row(["Say", "Plain, warm, exact"])}${row(["Never say", "World-class solutions"])}`,
+  "analytics-tracking": `<h3>One page, every month</h3>${row(["Spend", "What went out"])}${row(["Leads", "Who got in touch"])}${row(["Customers", "Who paid"])}${row(["Decision", "What we change next"], "due")}`,
   "google-business-profile": `<div class="map"><svg viewBox="0 0 400 150" aria-hidden="true"><path d="M0 40H400M0 104H400M70 0V150M190 0V150M310 0V150M0 150L240 0" /><circle cx="190" cy="72" r="11"/></svg></div>
 <h3>Your business name</h3><p>Dentist, open until 8 pm</p><div class="chips"><span>Call</span><span>Directions</span><span>Website</span><span>Book</span></div>
 <p class="quiet">New review waiting for a reply</p>`,

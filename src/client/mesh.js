@@ -7,6 +7,7 @@ export function mesh(box) {
   const pointer = { x: 0, y: 0, lift: 0, on: 0 };
   const rings = [];
   let clock = 0;
+  const color = getComputedStyle(box).color;
   const place = (event) => {
     const b = area.getBoundingClientRect();
     return { x: event.clientX - b.left, y: event.clientY - b.top };
@@ -23,7 +24,7 @@ export function mesh(box) {
     clock = t;
     pointer.lift += (pointer.on - pointer.lift) * 0.06;
     const horizon = h * 0.2;
-    c.fillStyle = "#0c2a18";
+    c.fillStyle = color;
     for (let row = 0; row < 58; row++) {
       const depth = 1 + (57 - row) * 0.115;
       const base = horizon + ((h - horizon) * 1.15) / depth;

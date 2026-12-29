@@ -12,3 +12,6 @@ await build({
   chunkNames: "shared-[hash]", legalComments: "linked",
   jsx: "automatic", jsxImportSource: "preact", alias: { react: "preact/compat" },
 });
+
+// The post editor is separate, so that visitors never download it.
+await build({ entryPoints: ["admin.js"], outdir: "../../assets/js", bundle: true, minify: true, format: "esm", target: "es2021", legalComments: "none" });

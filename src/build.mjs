@@ -110,37 +110,40 @@ const organization = {
   ...(site.social.length && { sameAs: site.social }),
 };
 
+const website = { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.name, publisher: { "@id": organization["@id"] }, inLanguage: "en" };
+
 function markup({ path, title, desc, trail, service, faq }) {
   const url = site.url + path;
-  const graph = [organization,
-    { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.name, publisher: { "@id": organization["@id"] }, inLanguage: "en" },
+  const graph = [organization, website,
     { "@type": { "/contact/": "ContactPage", "/about/": "AboutPage" }[path] ?? "WebPage", "@id": `${url}#page`, url, name: title, description: desc, isPartOf: { "@id": `${site.url}/#website` }, inLanguage: "en" }];
   if (trail) graph.push({ "@type": "BreadcrumbList", itemListElement: trail.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: site.url + p })) });
   if (service) graph.push({ "@type": "Service", name: service.long, serviceType: service.long, description: service.answer, url, provider: { "@id": organization["@id"] }, ...(site.areaServed && { areaServed: site.areaServed }) });
   if (faq) graph.push({ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+  return ld(graph);
+}
+function ld(graph) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
 
 // ---- Page frame ----
 
-const pages = [];
-function page(path, options, body) {
-  const { title, desc, index = true, closing = "Tell us your goal and what you have tried so far." } = options;
+function frame(path, options, body) {
+  const { type = "website", image = `${site.url}/assets/share.png`, robots = "max-image-preview:large", title, desc, index = true, closing = "Tell us your goal and what you have tried so far." } = options;
   const current = (p) => (path === p ? ' aria-current="page"' : "");
-  const html = `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${index ? `<link rel="canonical" href="${site.url}${path}">\n<meta name="robots" content="max-image-preview:large">` : '<meta name="robots" content="noindex">'}
-<meta property="og:type" content="website">
+${index ? `<link rel="canonical" href="${site.url}${path}">\n<meta name="robots" content="${robots}">` : '<meta name="robots" content="noindex">'}
+<meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${site.name}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${site.url}${path}">
-<meta property="og:image" content="${site.url}/assets/share.png">
+<meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -149,30 +152,35 @@ ${index ? `<link rel="canonical" href="${site.url}${path}">\n<meta name="robots"
 <link rel="stylesheet" href="/${css}">
 <script type="module" src="/${siteJs}"></script>
 <script type="module" src="/${electricJs}"></script>
-${index ? `<script type="application/ld+json">${markup({ path, ...options })}</script>` : ""}
+${index ? `<script type="application/ld+json">${options.markup ?? markup({ path, ...options })}</script>` : ""}
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <a class="logo" href="/"><img src="/assets/logo.svg" alt="${site.name} home" width="1530" height="260"><span class="electric" data-src="/assets/logo-mark.svg" aria-hidden="true"></span></a>
 <nav class="line-nav" aria-label="Main">
-${[["Services", "/services/"], ["AI search", "/services/seo-aeo-geo-llmo/"], ["Websites", "/services/website-development/"], ["About", "/about/"], ["Contact", "/contact/"]].map(([n, p]) => `<a href="${p}"${current(p)}>${n}</a>`).join("")}
+${[["Services", "/services/"], ["AI search", "/services/seo-aeo-geo-llmo/"], ["Websites", "/services/website-development/"], ["Blog", "/blog/"], ["About", "/about/"], ["Contact", "/contact/"]].map(([n, p]) => `<a href="${p}"${p === "/blog/" && path === "{{path}}" ? " data-nav" : current(p)}>${n}</a>`).join("")}
 </nav>
-<details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="All pages"><div class="menu-main"><a href="/">Home</a><a href="/services/">Services</a><a href="/about/">About</a><a href="/contact/">Contact</a></div><div class="menu-services">${columns()}</div></nav></details>
+<details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="All pages"><div class="menu-main"><a href="/">Home</a><a href="/services/">Services</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/contact/">Contact</a></div><div class="menu-services">${columns()}</div></nav></details>
 </header>
 <main id="main">${body}</main>
 <footer class="site-footer">
 ${path === "/contact/" ? "" : `<div class="footer-top">${scene("mesh")}<h2><a href="/contact/" data-cursor="Write to us">Let’s grow</a></h2><p>${closing}</p>${contactButton}</div>`}
 <nav class="cols" aria-label="Services">${columns()}</nav>
-<div class="base"><span>© ${today.slice(0, 4)} ${site.name}</span><a href="/services/">All services</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a>${contactLines.concat(site.social.map((u) => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace("www.", ""))}</a>`)).map((l) => `<span>${l}</span>`).join("")}</div>
+<div class="base"><span>© ${today.slice(0, 4)} ${site.name}</span><a href="/services/">All services</a><a href="/blog/">Blog</a><a href="/news/">News</a><a href="/press/">Press</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a>${contactLines.concat(site.social.map((u) => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace("www.", ""))}</a>`)).map((l) => `<span>${l}</span>`).join("")}</div>
 </footer>
 </body>
 </html>
 `;
+}
+
+const pages = [];
+function page(path, options, body) {
+  const html = frame(path, options, body);
   const file = join(root, path.endsWith("/") ? `${path}index.html` : path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
-  if (index) pages.push(path);
+  if (options.index !== false) pages.push(path);
 }
 
 // Clear old output, so that renamed pages do not linger.
@@ -260,17 +268,24 @@ const privacyTrail = [["Home", "/"], ["Privacy", "/privacy/"]];
 page("/privacy/", {
   title: "Privacy | Growth And Metrics", trail: privacyTrail,
   desc: "What this website collects, what happens when you use the contact form, and which other services are involved.",
-}, `${plainHead(privacyTrail, "Privacy", "This website does not set cookies and has no analytics or advertising tags.")}
+}, `${plainHead(privacyTrail, "Privacy", "This website does not set cookies for visitors and has no analytics or advertising tags.")}
 <section class="section">${table([["The contact form", "The form does not store anything on this website. It opens WhatsApp or your email app with your message filled in, and we receive it only if you press send there."], ["Server logs", "Our web host keeps standard server logs, which include IP addresses, to run and protect the site."], ["Your message", "We use what you send to reply to you. You can ask us to delete it at any time through the contact page."]])}</section>`);
 
 page("/404.html", { title: "Page not found | Growth And Metrics", desc: "This page does not exist.", index: false },
   plainHead([["Home", "/"], ["Not found", "/404.html"]], "This page is gone", "The address may have changed. The services page lists everything we do.", `<div class="buttons">${pill("See all services", "/services/")}</div>`));
+
+// ---- For the posts written in the admin area: posts.php fills in this frame ----
+
+writeFileSync(join(root, "app/frame.html"), frame("{{path}}", {
+  title: "{{title}}", desc: "{{desc}}", type: "{{type}}", image: "{{image}}", robots: "{{robots}}", markup: ld([organization, website, "{{markup}}"]),
+}, "{{body}}"));
+writeFileSync(join(root, "app/site.json"), JSON.stringify({ name: site.name, url: site.url, adminCss: version("assets/css/admin.css"), adminJs: version("assets/js/admin.js") }, null, 2) + "\n");
 
 writeFileSync(join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((p) => `<url><loc>${site.url}${p}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
 </urlset>
 `);
-writeFileSync(join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+writeFileSync(join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\nSitemap: ${site.url}/sitemap-posts.xml\n`);
 console.log(`Built ${pages.length} pages.`);
 if (!site.email && !site.whatsapp) console.warn("The contact form cannot send anything yet: add an email or WhatsApp number in src/site.mjs.");

@@ -1,6 +1,6 @@
 # Growth And Metrics website
 
-22 pages of plain HTML, CSS and JavaScript, and a small PHP admin area for the blog, news and press releases. Everything is in this repository, so a PHP web host can serve it as it is, with no build step.
+22 pages of plain HTML, CSS and JavaScript, and a small PHP admin area for the blog, news and portfolio. Everything is in this repository, so a PHP web host can serve it as it is, with no build step.
 
 ## Connect it to Hostinger
 
@@ -13,9 +13,9 @@
 
 The site expects to be at the root of a domain or subdomain, not in a subfolder.
 
-## Blog, news and press releases
+## Blog, news and portfolio
 
-Log in at `/admin/` to write, publish, edit and remove posts. The whole team shares one login.
+Log in at `/admin/` to write, publish, edit and remove posts and projects. The whole team shares one login.
 
 **First setup, once**
 

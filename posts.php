@@ -1,5 +1,5 @@
 <?php
-// Public pages for blog posts, news and press releases. .htaccess sends their addresses here.
+// Public pages for blog posts, news and the portfolio. .htaccess sends their addresses here.
 declare(strict_types=1);
 require __DIR__ . '/app/lib.php';
 
@@ -53,7 +53,10 @@ function show_list(string $type): void
     $posts = $total ? query("SELECT * FROM gm_posts WHERE status = 'published' AND type = ? ORDER BY published_on DESC, id DESC LIMIT $size OFFSET " . ($page - 1) * $size, [$type])->fetchAll() : [];
 
     $tabs = '';
-    foreach (TYPES as $key => $t) $tabs .= "<a href=\"/$key/\"" . ($key === $type ? ' aria-current="page"' : '') . ">{$t['name']}</a>";
+    if ($type !== 'portfolio') {
+        foreach (['blog', 'news'] as $key) $tabs .= "<a href=\"/$key/\"" . ($key === $type ? ' aria-current="page"' : '') . '>' . TYPES[$key]['name'] . '</a>';
+        $tabs = "<nav class=\"post-tabs\" aria-label=\"Kinds of posts\">$tabs</nav>";
+    }
     $next = '';
     if ($pages > 1) {
         $next = '<nav class="post-pages" aria-label="More pages">'
@@ -61,7 +64,7 @@ function show_list(string $type): void
             . "<span>Page $page of $pages</span>"
             . ($page < $pages ? "<a rel=\"next\" href=\"/$type/?page=" . ($page + 1) . '">Older</a>' : '') . '</nav>';
     }
-    $empty = '<div class="no-posts"><h2>Nothing here yet</h2><p class="lede">New posts will appear here. Until then, the services pages explain how we work.</p><div class="buttons"><a class="button" href="/services/"><span data-text="See all services">See all services</span></a></div></div>';
+    $empty = '<div class="no-posts"><h2>Nothing here yet</h2><p class="lede">' . ($type === 'portfolio' ? 'Our projects' : 'New posts') . ' will appear here. Until then, the services pages explain how we work.</p><div class="buttons"><a class="button" href="/services/"><span data-text="See all services">See all services</span></a></div></div>';
     $path = "/$type/" . ($page > 1 ? "?page=$page" : '');
     $trail = [['Home', '/'], [$info['name'], "/$type/"]];
     $letter = 0;
@@ -72,10 +75,10 @@ function show_list(string $type): void
     }, explode(' ', $info['title']));
 
     show_page([
-        'title' => ($type === 'blog' ? 'Digital Marketing Blog' : $info['title']) . ($page > 1 ? ", page $page" : '') . ' | ' . site()['name'],
+        'title' => (['blog' => 'Digital Marketing Blog', 'portfolio' => 'Portfolio'][$type] ?? $info['title']) . ($page > 1 ? ", page $page" : '') . ' | ' . site()['name'],
         'desc' => $info['desc'], 'path' => $path, 'hidden' => !$total,
         'body' => '<section class="head wall posts-head"><div class="copy">' . crumbs($trail) . "<h1><span class=\"sr\">{$info['title']}</span><span class=\"rise\" aria-hidden=\"true\">" . implode(' ', $words) . "</span></h1><p class=\"lede\">{$info['desc']}</p></div></section>"
-            . "<section class=\"section posts-section\"><nav class=\"post-tabs\" aria-label=\"Kinds of posts\">$tabs</nav>"
+            . "<section class=\"section posts-section\">$tabs"
             . ($posts ? "<h2 class=\"sr\">Latest</h2><div class=\"posts" . ($page === 1 ? ' first' : '') . '">' . implode('', array_map('card', $posts)) . "</div>$next" : $empty) . '</section>',
         'markup' => [['@type' => 'CollectionPage', '@id' => site()['url'] . $path . '#page', 'url' => site()['url'] . $path, 'name' => $info['title'], 'description' => $info['desc'], 'isPartOf' => ['@id' => site()['url'] . '/#website']], breadcrumb_markup($trail)],
     ]);
@@ -86,7 +89,7 @@ function route(): void
     $path = (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if ($path === '/sitemap-posts.xml') { show_sitemap(); return; }
     if (preg_match('~^/media/([^/]+)$~', $path, $m)) { show_media($m[1]); return; }
-    if (!preg_match('~^/(blog|news|press)(?:/([a-z0-9-]+))?(/?)$~', $path, $m)) { not_found(); return; }
+    if (!preg_match('~^/(blog|news|portfolio)(?:/([a-z0-9-]+))?(/?)$~', $path, $m)) { not_found(); return; }
     [, $type, $slug, $slash] = $m;
     if ($slash === '') { go("$path/"); return; }
     if ($slug === '') { show_list($type); return; }

@@ -159,15 +159,15 @@ ${index ? `<script type="application/ld+json">${options.markup ?? markup({ path,
 <header class="site-header">
 <a class="logo" href="/"><img src="/assets/logo.svg" alt="${site.name} home" width="1530" height="260"><span class="electric" data-src="/assets/logo-mark.svg" aria-hidden="true"></span></a>
 <nav class="line-nav" aria-label="Main">
-${[["Services", "/services/"], ["AI search", "/services/seo-aeo-geo-llmo/"], ["Websites", "/services/website-development/"], ["Blog", "/blog/"], ["About", "/about/"], ["Contact", "/contact/"]].map(([n, p]) => `<a href="${p}"${p === "/blog/" && path === "{{path}}" ? " data-nav" : current(p)}>${n}</a>`).join("")}
+${[["Services", "/services/"], ["AI search", "/services/seo-aeo-geo-llmo/"], ["Websites", "/services/website-development/"], ["Portfolio", "/portfolio/"], ["Blog", "/blog/"], ["About", "/about/"], ["Contact", "/contact/"]].map(([n, p]) => `<a href="${p}"${["/blog/", "/portfolio/"].includes(p) && path === "{{path}}" ? " data-nav" : current(p)}>${n}</a>`).join("")}
 </nav>
-<details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="All pages"><div class="menu-main"><a href="/">Home</a><a href="/services/">Services</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/contact/">Contact</a></div><div class="menu-services">${columns()}</div></nav></details>
+<details class="menu"><summary>Menu</summary><nav class="menu-panel" aria-label="All pages"><div class="menu-main"><a href="/">Home</a><a href="/services/">Services</a><a href="/portfolio/">Portfolio</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/contact/">Contact</a></div><div class="menu-services">${columns()}</div></nav></details>
 </header>
 <main id="main">${body}</main>
 <footer class="site-footer">
 ${path === "/contact/" ? "" : `<div class="footer-top">${scene("mesh")}<h2><a href="/contact/" data-cursor="Write to us">Let’s grow</a></h2><p>${closing}</p>${contactButton}</div>`}
 <nav class="cols" aria-label="Services">${columns()}</nav>
-<div class="base"><span>© ${today.slice(0, 4)} ${site.name}</span><a href="/services/">All services</a><a href="/blog/">Blog</a><a href="/news/">News</a><a href="/press/">Press</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a>${contactLines.concat(site.social.map((u) => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace("www.", ""))}</a>`)).map((l) => `<span>${l}</span>`).join("")}</div>
+<div class="base"><span>© ${today.slice(0, 4)} ${site.name}</span><a href="/services/">All services</a><a href="/portfolio/">Portfolio</a><a href="/blog/">Blog</a><a href="/news/">News</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a>${contactLines.concat(site.social.map((u) => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace("www.", ""))}</a>`)).map((l) => `<span>${l}</span>`).join("")}</div>
 </footer>
 </body>
 </html>

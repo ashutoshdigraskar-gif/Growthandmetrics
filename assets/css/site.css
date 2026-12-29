@@ -377,6 +377,10 @@ img, canvas, svg { display: block; }
 .post-head h1 { max-width: 22em; font-size: clamp(2.5rem, 5.6vw, 6rem); line-height: 1.03; overflow-wrap: anywhere; }
 .post-head .post-meta { margin-top: 1.75rem; color: var(--soft-dark); font-size: 1.0625rem; }
 .post-head .crumbs [aria-current] { display: none; }
+.work-facts { display: flex; flex-wrap: wrap; gap: 1.25rem clamp(2rem, 5vw, 4.5rem); margin-top: 2rem; }
+.work-facts dt { color: var(--soft-dark); font: 400 1rem/1.4 var(--body); letter-spacing: 0; }
+.work-facts dd { font: 600 1.25rem/1.35 var(--sans); overflow-wrap: anywhere; }
+.work-facts a:hover { color: var(--lime); }
 .post-cover { background: linear-gradient(#1b1b1a 45%, #fff 45%); padding: 0 var(--gutter); }
 .post-cover img { width: 100%; max-width: 76rem; height: auto; max-height: 80vh; margin: 0 auto; object-fit: cover; border-radius: 1.5rem; }
 .post-body { max-width: calc(44rem + 2 * var(--gutter)); margin: 0 auto; padding-block: clamp(3rem, 5vw, 5rem); font-size: 1.1875rem; line-height: 1.7; overflow-wrap: anywhere; }
@@ -439,7 +443,7 @@ form .button { justify-self: start; }
   .drift .caption, .drift .drift-text, .drift .drift-text + .drift-text { position: static; width: auto; max-width: 40rem; margin: 0 auto 2rem; transform: none; opacity: 1; visibility: visible; text-align: center; }
 }
 
-@media (max-width: 70rem) { .line-nav { display: none; } .menu { margin-left: auto; } }
+@media (max-width: 78rem) { .line-nav { display: none; } .menu { margin-left: auto; } }
 /* Tablets, and phones held sideways: keep two columns, tighten the spacing */
 @media (max-width: 60rem) {
   :root { --section: clamp(4rem, 9vw, 5.5rem); }

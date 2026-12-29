@@ -8,9 +8,9 @@ RedirectMatch 404 ^/app(/|$)
 RedirectMatch 404 ^/README\.md$
 RedirectMatch 404 /\.git
 
-# Blog posts, news, press releases and their pictures come from the admin area.
+# Blog posts, news, the portfolio and their pictures come from the admin area.
 RewriteEngine On
-RewriteRule ^(blog|news|press)(/.*)?$ posts.php [L]
+RewriteRule ^(blog|news|portfolio)(/.*)?$ posts.php [L]
 RewriteRule ^media/[^/]+$ posts.php [L]
 RewriteRule ^sitemap-posts\.xml$ posts.php [L]
 

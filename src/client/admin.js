@@ -204,6 +204,14 @@ function start() {
     if (follows) fields.slug.value = slug(fields.title.value);
     $("address").textContent = `${form.dataset.site.replace("https://", "")}/${fields.type.value}/${slug(fields.slug.value) || "…"}/`;
   }
+  // Projects have their own details, and no writer.
+  function showDetails() {
+    const project = fields.type.value === "portfolio";
+    $("project").hidden = !project;
+    $("written-by").hidden = project;
+    const length = fields.meta_desc.value.trim().length;
+    $("meta-count").textContent = length ? `Now ${length}.` : "";
+  }
   fields.title.addEventListener("input", grow);
   fields.title.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
@@ -214,6 +222,7 @@ function start() {
   form.addEventListener("input", (event) => {
     if (["link", "alt", "file"].includes(event.target.id) || !event.target.name) return;
     showAddress();
+    showDetails();
     changed();
   });
   form.addEventListener("submit", (event) => event.preventDefault());
@@ -254,6 +263,7 @@ function start() {
       problem(answer.error);
       if (answer.field === "title") fields.title.focus();
       if (answer.field === "body") editor.commands.focus();
+      if (answer.field === "project_link") fields.project_link.focus();
       return;
     }
     const was = status;
@@ -273,6 +283,7 @@ function start() {
   if (status === "published") $("view").href = `/${fields.type.value}/${fields.slug.value}/`;
   showStatus();
   showAddress();
+  showDetails();
   showCover();
   grow();
   if (!fields.id.value) fields.title.focus();

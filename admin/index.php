@@ -138,6 +138,7 @@ function set_up(): ?string
     fwrite($file, "<?php\n// Database details for the admin area. Delete this file to choose a new login. Posts are kept.\nreturn " . var_export($config, true) . ";\n");
     fclose($file);
     if (function_exists('opcache_invalidate')) @opcache_invalidate(CONFIG_FILE, true);
+    update_tables();
     save_login($username, secret('password'));
     sign_in();
     return null;
@@ -176,18 +177,22 @@ function save_post(): never
     $body = clean_html(mb_scrub(secret('body')));
     if (strlen($body) > 4_000_000) reply(['error' => 'This post is too long to save.'], 422);
     if ($status === 'published' && $title === '') reply(['error' => 'Add a title before publishing.', 'field' => 'title'], 422);
-    if ($status === 'published' && plain_text($body) === '') reply(['error' => 'Write something before publishing.', 'field' => 'body'], 422);
     $cover = secret('cover');
+    if ($status === 'published' && $type !== 'portfolio' && plain_text($body) === '') reply(['error' => 'Write something before publishing.', 'field' => 'body'], 422);
+    if ($status === 'published' && $type === 'portfolio' && $body === '' && $cover === '') reply(['error' => 'Add a cover picture or some text before publishing.', 'field' => 'body'], 422);
+    $link = text('project_link', 400);
+    if ($link !== '' && !preg_match('~^https?://~i', $link)) $link = "https://$link";
+    if ($link !== '' && !filter_var($link, FILTER_VALIDATE_URL)) reply(['error' => 'Check the project website address.', 'field' => 'project_link'], 422);
     if ($cover !== '' && !is_media($cover)) reply(['error' => 'Upload the cover picture again.'], 422);
     $day = secret('published_on');
     if (!preg_match('~^(\d{4})-(\d\d)-(\d\d)$~', $day, $d) || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])) $day = $status === 'published' ? gmdate('Y-m-d') : null;
 
     $typed = text('slug', 160);
     $slug = free_slug($type, make_slug($typed !== '' ? $typed : ($title !== '' ? $title : 'draft')), $id);
-    $values = [$type, $slug, $status, $title, text('summary', 400), $body, $cover, text('cover_alt', 300), text('author', 120), text('seo_title', 200), $day];
+    $values = [$type, $slug, $status, $title, text('summary', 400), $body, $cover, text('cover_alt', 300), text('author', 120), text('seo_title', 200), $day, text('meta_desc', 400), text('client', 160), text('services', 200), mb_substr($link, 0, 400)];
 
     if ($old) {
-        $changed = query('UPDATE gm_posts SET type=?, slug=?, status=?, title=?, summary=?, body=?, cover=?, cover_alt=?, author=?, seo_title=?, published_on=?, updated_at=UTC_TIMESTAMP(), version=version+1 WHERE id=? AND version=?', [...$values, $id, $old['version']])->rowCount();
+        $changed = query('UPDATE gm_posts SET type=?, slug=?, status=?, title=?, summary=?, body=?, cover=?, cover_alt=?, author=?, seo_title=?, published_on=?, meta_desc=?, client=?, services=?, project_link=?, updated_at=UTC_TIMESTAMP(), version=version+1 WHERE id=? AND version=?', [...$values, $id, $old['version']])->rowCount();
         if (!$changed) reply(['error' => 'Someone else saved this post at the same moment. Press the button again to save yours.', 'version' => (int) $old['version'] + 1], 409);
         // Old links to a published post keep working after its address changes.
         if ($old['status'] === 'published' && ($old['type'] !== $type || $old['slug'] !== $slug)) {
@@ -195,7 +200,7 @@ function save_post(): never
         }
         $version = (int) $old['version'] + 1;
     } else {
-        query('INSERT INTO gm_posts (type, slug, status, title, summary, body, cover, cover_alt, author, seo_title, published_on, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())', $values);
+        query('INSERT INTO gm_posts (type, slug, status, title, summary, body, cover, cover_alt, author, seo_title, published_on, meta_desc, client, services, project_link, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())', $values);
         $id = (int) db()->lastInsertId();
         $version = 1;
     }
@@ -345,7 +350,7 @@ function edit_screen(): never
     $id = (int) ($_GET['id'] ?? 0);
     $post = $id ? query("SELECT * FROM gm_posts WHERE id = ? AND status <> 'bin'", [$id])->fetch() : null;
     if ($id && !$post) back_to();
-    $post = $post ?: ['id' => '', 'version' => '', 'type' => 'blog', 'slug' => '', 'status' => 'draft', 'title' => '', 'summary' => '', 'body' => '', 'cover' => '', 'cover_alt' => '', 'author' => site()['name'], 'seo_title' => '', 'published_on' => ''];
+    $post = $post ?: ['id' => '', 'version' => '', 'type' => 'blog', 'slug' => '', 'status' => 'draft', 'title' => '', 'summary' => '', 'body' => '', 'cover' => '', 'cover_alt' => '', 'author' => site()['name'], 'seo_title' => '', 'published_on' => '', 'meta_desc' => '', 'client' => '', 'services' => '', 'project_link' => ''];
     $types = '';
     foreach (TYPES as $key => $type) $types .= "<label><input type=\"radio\" name=\"type\" value=\"$key\"" . ($key === $post['type'] ? ' checked' : '') . "><span>{$type['one']}</span></label>";
     $tool = fn (string $do, string $label, string $face) => "<button type=\"button\" data-do=\"$do\" title=\"$label\" aria-label=\"$label\">$face</button>";
@@ -355,7 +360,7 @@ function edit_screen(): never
     screen($post['title'] !== '' ? $post['title'] : 'New post', '<form class="editor" id="editor" data-status="' . $post['status'] . '" data-site="' . e(site()['url']) . '">'
         . "<input type=\"hidden\" name=\"id\" value=\"{$post['id']}\"><input type=\"hidden\" name=\"version\" value=\"{$post['version']}\"><input type=\"hidden\" name=\"cover\" value=\"" . e($post['cover']) . '">'
         . '<div class="actions"><p id="state" role="status"></p><a id="view" target="_blank" hidden>View post</a><a id="preview" target="_blank" hidden>Preview</a><button type="button" id="secondary"></button><button type="button" class="main" id="primary"></button></div><p class="notice bad" id="problem" role="alert" hidden></p>'
-        . '<div class="writing"><fieldset class="types"><legend>What are you posting?</legend>' . $types . '</fieldset>'
+        . '<div class="writing"><fieldset class="types"><legend>What are you adding?</legend>' . $types . '</fieldset>'
         . '<label class="sr" for="title">Title</label><textarea id="title" name="title" rows="1" maxlength="200" placeholder="Title">' . e($post['title']) . '</textarea>'
         . "<div class=\"tools\" role=\"toolbar\" aria-label=\"Formatting\">$tools</div>"
         . '<div class="ask" id="link-form" hidden><label for="link">Link address</label><input id="link" type="text" inputmode="url" placeholder="https://"><button type="button" id="link-save" class="main">Add link</button><button type="button" id="link-remove">Remove link</button><button type="button" id="link-cancel">Cancel</button></div>'
@@ -363,11 +368,24 @@ function edit_screen(): never
         . '<div id="body"></div><template id="content">' . $post['body'] . '</template></div>'
         . '<aside><section><h2>Cover picture</h2><div id="cover-view"></div><button type="button" id="cover-pick">Choose picture</button><button type="button" id="cover-clear" hidden>Remove</button>'
         . field('Describe the picture', 'cover_alt', $post['cover_alt'], 'maxlength="300"', 'Read aloud to blind visitors and used by Google.') . '</section>'
-        . '<section><h2>Search and sharing</h2><div class="field"><label for="summary">Summary</label><textarea id="summary" name="summary" rows="4" maxlength="400" aria-describedby="summary-hint">' . e($post['summary']) . '</textarea><small id="summary-hint">Shown in lists and on Google. Aim for 150 characters. Left empty, the start of your text is used.</small></div>'
+        . '<section id="project"><h2>About the project</h2>' . field('Client', 'client', $post['client'], 'maxlength="160"', 'Optional') . field('What you did', 'services', $post['services'], 'maxlength="200"', 'For example: Branding, website, Google Ads')
+        . field('Project website', 'project_link', $post['project_link'], 'maxlength="400" inputmode="url" autocapitalize="none" placeholder="https://"', 'Optional. Visitors can open it from the project page.') . '</section>'
+        . '<section><h2>Search and sharing</h2><div class="field"><label for="summary">Summary</label><textarea id="summary" name="summary" rows="4" maxlength="400" aria-describedby="summary-hint">' . e($post['summary']) . '</textarea><small id="summary-hint">Shown under the title in lists on your website. Left empty, the start of your text is used.</small></div>'
         . field('Title for Google', 'seo_title', $post['seo_title'], 'maxlength="200"', 'Optional. Left empty, the title is used.')
+        . '<div class="field"><label for="meta_desc">Meta description</label><textarea id="meta_desc" name="meta_desc" rows="4" maxlength="400" aria-describedby="meta-hint">' . e($post['meta_desc']) . '</textarea><small id="meta-hint">The text under your title on Google. Aim for up to 155 characters. Left empty, the summary is used. <span id="meta-count"></span></small></div>'
         . field('Web address', 'slug', $post['slug'], 'maxlength="160" autocapitalize="none" spellcheck="false"', '<span id="address"></span>') . '</section>'
-        . '<section><h2>Details</h2>' . field('Written by', 'author', $post['author'], 'maxlength="120"') . field('Date shown', 'published_on', (string) $post['published_on'], 'type="date"') . '</section></aside>'
+        . '<section><h2>Details</h2><div id="written-by">' . field('Written by', 'author', $post['author'], 'maxlength="120"') . '</div>' . field('Date shown', 'published_on', (string) $post['published_on'], 'type="date"') . '</section></aside>'
         . '<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></form>');
+}
+
+/** Brings a database from an earlier version up to date. Runs when somebody opens the admin area. */
+function upgrade(): void
+{
+    update_tables();
+    // Press releases were replaced by the portfolio. Any that were written are kept as news drafts.
+    foreach (query("SELECT id, slug FROM gm_posts WHERE type = 'press'")->fetchAll() as $post) {
+        query("UPDATE gm_posts SET type = 'news', slug = ?, status = IF(status = 'bin', 'bin', 'draft'), version = version + 1 WHERE id = ?", [free_slug('news', $post['slug'], (int) $post['id']), $post['id']]);
+    }
 }
 
 // ---- What was asked for ----
@@ -395,6 +413,7 @@ function run(): void
         login_screen($error);
     }
 
+    upgrade();
     $id = (int) ($_POST['id'] ?? 0);
     if ($posted) {
         // PHP empties the whole form when an upload is over the server's limit.

@@ -41,7 +41,7 @@ function message(text) {
   canvas.width = 3072;
   canvas.height = 512;
   const c = canvas.getContext("2d");
-  c.font = '330px "Permanent Marker"';
+  c.font = '220px "Permanent Marker"';
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.fillStyle = "#c4ff00";

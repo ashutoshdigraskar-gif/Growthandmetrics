@@ -9,6 +9,7 @@ export const site = {
   address: "",      // leave empty if you do not want one shown
   areaServed: "",   // the city, country or region you serve
   social: [],       // full profile addresses, for example "https://www.linkedin.com/company/..."
+  tagManager: "GTM-TB4W9QWN", // Google Tag Manager container ID. Leave empty to remove it from every page.
   about: "",        // who runs the agency, their experience, and who you work with
 };
 

@@ -42,6 +42,7 @@ Do not edit the generated `.html` files, because the next build overwrites them.
 | To change | Edit |
 | --- | --- |
 | Email, phone, WhatsApp, address, About text, social links | `src/site.mjs` |
+| Google Tag Manager container ID | `tagManager` in `src/site.mjs` |
 | Service pages | `src/services-*.mjs` |
 | Home, About, Contact and Privacy pages | `src/build.mjs` |
 | The small examples beside service headings | `src/specimens.mjs` |

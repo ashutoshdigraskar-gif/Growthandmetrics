@@ -125,6 +125,18 @@ function ld(graph) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
 
+// ---- Google Tag Manager: Google's current snippet, as high in the head as possible ----
+
+const tagManager = site.tagManager ? `<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=${site.tagManager}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<!-- End Google Tag Manager -->
+` : "";
+
 // ---- Page frame ----
 
 function frame(path, options, body) {
@@ -134,7 +146,7 @@ function frame(path, options, body) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+${tagManager}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${index ? `<link rel="canonical" href="${site.url}${path}">\n<meta name="robots" content="${robots}">` : '<meta name="robots" content="noindex">'}
@@ -268,8 +280,8 @@ const privacyTrail = [["Home", "/"], ["Privacy", "/privacy/"]];
 page("/privacy/", {
   title: "Privacy | Growth And Metrics", trail: privacyTrail,
   desc: "What this website collects, what happens when you use the contact form, and which other services are involved.",
-}, `${plainHead(privacyTrail, "Privacy", "This website does not set cookies for visitors and has no analytics or advertising tags.")}
-<section class="section">${table([["The contact form", "The form does not store anything on this website. It opens WhatsApp or your email app with your message filled in, and we receive it only if you press send there."], ["Server logs", "Our web host keeps standard server logs, which include IP addresses, to run and protect the site."], ["Your message", "We use what you send to reply to you. You can ask us to delete it at any time through the contact page."]])}</section>`);
+}, `${plainHead(privacyTrail, "Privacy", site.tagManager ? "This website uses Google Tag Manager, which can load analytics and advertising tags." : "This website does not set cookies for visitors and has no analytics or advertising tags.")}
+<section class="section">${table([...(site.tagManager ? [["Google Tag Manager", "Every public page loads Google Tag Manager from Google, so Google receives your IP address and basic browser details. Tags added through it can measure visits and advertising, and may set cookies. You can block or delete cookies in your browser settings."]] : []), ["The contact form", "The form does not store anything on this website. It opens WhatsApp or your email app with your message filled in, and we receive it only if you press send there."], ["Server logs", "Our web host keeps standard server logs, which include IP addresses, to run and protect the site."], ["Your message", "We use what you send to reply to you. You can ask us to delete it at any time through the contact page."]])}</section>`);
 
 page("/404.html", { title: "Page not found | Growth And Metrics", desc: "This page does not exist.", index: false },
   plainHead([["Home", "/"], ["Not found", "/404.html"]], "This page is gone", "The address may have changed. The services page lists everything we do.", `<div class="buttons">${pill("See all services", "/services/")}</div>`));

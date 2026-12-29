@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://growthandmetrics.com/sitemap.xml
+Sitemap: https://growthandmetrics.com/sitemap-posts.xml

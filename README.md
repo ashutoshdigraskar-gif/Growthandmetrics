@@ -1,6 +1,6 @@
 # Growth And Metrics website
 
-A static website: 22 pages of plain HTML, CSS and JavaScript. The finished pages are in this repository, so a web host can serve it as it is, with no build step.
+22 pages of plain HTML, CSS and JavaScript, and a small PHP admin area for the blog, news and press releases. Everything is in this repository, so a PHP web host can serve it as it is, with no build step.
 
 ## Connect it to Hostinger
 
@@ -12,6 +12,28 @@ A static website: 22 pages of plain HTML, CSS and JavaScript. The finished pages
 4. Press **Deploy**. Later changes to `main` go live automatically while auto-deployment is on.
 
 The site expects to be at the root of a domain or subdomain, not in a subfolder.
+
+## Blog, news and press releases
+
+Log in at `/admin/` to write, publish, edit and remove posts. The whole team shares one login.
+
+**First setup, once**
+
+1. In hPanel, open **Databases**, then **Management**, and create a MySQL database. Note its name, username and password.
+2. Open `/admin/` on the website, enter those details and choose the team's login ID and password.
+
+**Where things are kept.** Posts are in the MySQL database. Pictures and the database details are in `growthandmetrics-private`, beside `public_html`, so a deployment does not touch them. Never put passwords in this repository, because it is public.
+
+**Forgot the login?** In File Manager, delete `growthandmetrics-private/config.php` and set up `/admin/` again with the same database. Posts and pictures are kept.
+
+| What | File |
+| --- | --- |
+| Public post pages, pictures and `sitemap-posts.xml` | `posts.php` |
+| Login, post list and editor | `admin/index.php`, `src/client/admin.js`, `assets/css/admin.css` |
+| Database, text cleaning and page layout | `app/lib.php` |
+| Header and footer for posts, written by the build | `app/frame.html`, `app/site.json` |
+
+It needs PHP 8.1 or newer with `pdo_mysql`, `dom`, `mbstring` and `gd`.
 
 ## Change something
 

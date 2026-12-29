@@ -111,7 +111,7 @@ img, canvas, svg { display: block; }
 /* Home opening */
 .home-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: end; min-height: max(38rem, min(calc(100svh - 5rem), 66rem)); padding: 1rem 1rem 3rem; overflow: hidden; text-align: center; }
 .home-hero h1 { flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
-.home-hero .huge { font-size: clamp(4rem, 14.6vw, 19rem); line-height: 1.04; white-space: nowrap; }
+.home-hero .huge { margin-top: clamp(.75rem, 2.4vh, 2rem); font-size: clamp(4rem, min(9.5vw, 17svh), 11.5rem); line-height: 1.04; letter-spacing: .005em; white-space: nowrap; }
 .home-hero .under { position: relative; z-index: 2; max-width: 17em; font: clamp(1.5rem, 2.6vw, 2.5rem)/1.15 var(--display); }
 .home-hero .buttons { position: relative; z-index: 2; justify-content: center; margin-top: 1.25rem; }
 
@@ -478,6 +478,7 @@ form .button { justify-self: start; }
 /* A tall tablet does not need a first screen that fills its whole height */
 @media (max-width: 64rem) and (orientation: portrait) {
   .home-hero { min-height: min(calc(100svh - 5rem), 58rem); }
+  .home-hero .huge { font-size: 12vw; }
 }
 
 /* Phones: one column */
@@ -500,7 +501,7 @@ form .button { justify-self: start; }
   .big { font-size: 1.3125rem; }
 
   .home-hero { min-height: calc(100svh - 4.25rem); padding-bottom: 2rem; }
-  .home-hero .huge { font-size: 26vw; line-height: 1.02; white-space: normal; }
+  .home-hero .huge { margin-top: 1rem; font-size: 21vw; line-height: 1.04; white-space: normal; }
   .light-head { padding-block: 4rem 3rem; }
   .light-head h1, .light-head h2 { font-size: clamp(2.25rem, 11vw, 3.5rem); line-height: 1.06; letter-spacing: -.03em; }
   /* The light stays at the very edges, clear of the text */
